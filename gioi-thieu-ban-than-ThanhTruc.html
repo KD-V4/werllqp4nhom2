@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lê Thanh Trúc — Liên Hoa Dòng Chảy</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #ebf5fc;
+      color: #163e52;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Soft fresh pastel-blue background */
+    .pastel-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(154, 218, 238, 0.38) 0%, transparent 45%),
+        radial-gradient(circle at 86% 22%, rgba(164, 208, 248, 0.42) 0%, transparent 46%),
+        radial-gradient(circle at 80% 80%, rgba(145, 214, 232, 0.35) 0%, transparent 46%),
+        radial-gradient(circle at 18% 76%, rgba(250, 208, 220, 0.22) 0%, transparent 42%),
+        linear-gradient(175deg, #f7fbff 0%, #e7f4fc 42%, #d8ecfa 78%, #edf7fd 100%);
+      pointer-events: none;
+    }
+
+    /* Drifting small lotus flowers & lotus leaves */
+    @keyframes driftFloat {
+      0% {
+        transform: translate3d(-45px, 8px, 0) rotate(-4deg);
+        opacity: 0;
+      }
+      14% {
+        opacity: var(--item-opacity, 0.62);
+      }
+      50% {
+        transform: translate3d(52px, -18px, 0) rotate(5deg);
+        opacity: var(--item-opacity, 0.62);
+      }
+      86% {
+        opacity: var(--item-opacity, 0.62);
+      }
+      100% {
+        transform: translate3d(135px, 6px, 0) rotate(-3deg);
+        opacity: 0;
+      }
+    }
+
+    .drifting-item {
+      position: fixed;
+      z-index: 1;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: driftFloat var(--dur, 24s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* ============================================================
+       BUTTER-SMOOTH 60FPS BUD -> BLOOM LOTUS (GPU Transform Only)
+       ============================================================ */
+    .lotus-node {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    /* Soft pastel aqua mist behind lotus (Image 1 signature) */
+    .lotus-mist {
+      position: absolute;
+      width: 470px;
+      height: 255px;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.78);
+      border-radius: 56% 44% 58% 42% / 48% 58% 42% 52%;
+      background: radial-gradient(ellipse at center, rgba(100, 202, 220, 0.44) 0%, rgba(132, 216, 232, 0.2) 54%, rgba(132, 216, 232, 0) 76%);
+      filter: blur(11px);
+      opacity: 0.74;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, opacity;
+    }
+
+    .lotus-node.is-bloomed .lotus-mist {
+      transform: translateX(-50%) scale(1.22);
+      opacity: 1;
+    }
+
+    /* Fixed-size SVG stage (~23% larger, zero layout reflow!) */
+    .lotus-svg-stage {
+      position: relative;
+      width: 475px;
+      max-width: 95vw;
+      height: 290px;
+      z-index: 2;
+      transform: scale(0.82) translateY(8px);
+      transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .lotus-node.is-bloomed .lotus-svg-stage {
+      transform: scale(1.05) translateY(0);
+    }
+
+    /* Staggered petal unfolding (outer -> mid -> front -> pod) */
+    .petal-anim {
+      transform-origin: 180px 186px;
+      will-change: transform, opacity;
+      transition:
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.65s ease;
+    }
+
+    /* Resting BUD pose (looks like Image 2 plump rosy-white bud!) */
+    .p-wing-l  { transform: rotate(38deg) scale(0.62); opacity: 0; transition-delay: 0ms; }
+    .p-wing-r  { transform: rotate(-38deg) scale(0.62); opacity: 0; transition-delay: 0ms; }
+    .p-back-l  { transform: rotate(22deg) scale(0.76); opacity: 0.35; transition-delay: 40ms; }
+    .p-back-r  { transform: rotate(-22deg) scale(0.76); opacity: 0.35; transition-delay: 40ms; }
+    .p-mid-l   { transform: rotate(15deg) scale(0.92); opacity: 0.96; transition-delay: 70ms; }
+    .p-mid-r   { transform: rotate(-15deg) scale(0.92); opacity: 0.96; transition-delay: 70ms; }
+    .p-center  { transform: translateY(3px) scale(1); opacity: 1; transition-delay: 50ms; }
+    .p-front-l { transform: rotate(11deg) scale(0.92); opacity: 0.92; transition-delay: 90ms; }
+    .p-front-r { transform: rotate(-11deg) scale(0.92); opacity: 0.92; transition-delay: 90ms; }
+    .p-drop-l  { transform: rotate(26deg) translateY(-10px) scale(0.5); opacity: 0; transition-delay: 60ms; }
+    .p-drop-r  { transform: rotate(-26deg) translateY(-10px) scale(0.5); opacity: 0; transition-delay: 60ms; }
+
+    .p-pod {
+      transform-origin: 180px 158px;
+      transform: translateY(18px) scale(0.3);
+      opacity: 0;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 0.55s ease 120ms;
+      will-change: transform, opacity;
+    }
+
+    .p-leaf {
+      transform-origin: 180px 198px;
+      transform: scale(0.84);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* BLOOMED lotus pose (Image 1 & Image 2 full open fan!) */
+    .lotus-node.is-bloomed .p-wing-l  { transform: rotate(-56deg) translate(-12px, 10px) scale(1); opacity: 0.96; transition-delay: 30ms; }
+    .lotus-node.is-bloomed .p-wing-r  { transform: rotate(56deg) translate(12px, 10px) scale(1); opacity: 0.96; transition-delay: 30ms; }
+    .lotus-node.is-bloomed .p-back-l  { transform: rotate(-34deg) translate(-6px, 2px) scale(1); opacity: 0.98; transition-delay: 60ms; }
+    .lotus-node.is-bloomed .p-back-r  { transform: rotate(34deg) translate(6px, 2px) scale(1); opacity: 0.98; transition-delay: 60ms; }
+    .lotus-node.is-bloomed .p-mid-l   { transform: rotate(-22deg) translate(-6px, 6px) scale(1.02); opacity: 1; transition-delay: 90ms; }
+    .lotus-node.is-bloomed .p-mid-r   { transform: rotate(22deg) translate(6px, 6px) scale(1.02); opacity: 1; transition-delay: 90ms; }
+    .lotus-node.is-bloomed .p-center  { transform: translateY(-10px) scale(1.03); opacity: 0.96; transition-delay: 40ms; }
+    .lotus-node.is-bloomed .p-front-l { transform: rotate(-16deg) translate(-10px, 18px) scale(0.98); opacity: 0.96; transition-delay: 110ms; }
+    .lotus-node.is-bloomed .p-front-r { transform: rotate(16deg) translate(10px, 18px) scale(0.98); opacity: 0.96; transition-delay: 110ms; }
+    .lotus-node.is-bloomed .p-drop-l  { transform: rotate(-72deg) translate(-8px, 18px) scale(0.92); opacity: 0.88; transition-delay: 80ms; }
+    .lotus-node.is-bloomed .p-drop-r  { transform: rotate(72deg) translate(8px, 18px) scale(0.92); opacity: 0.88; transition-delay: 80ms; }
+    .lotus-node.is-bloomed .p-pod     { transform: translateY(-6px) scale(1); opacity: 1; }
+    .lotus-node.is-bloomed .p-leaf    { transform: scale(1.06); }
+
+    /* Bud caption smoothly fades out */
+    .bud-caption {
+      position: relative;
+      z-index: 3;
+      margin-top: -22px;
+      transition: opacity 0.35s ease, transform 0.4s ease;
+    }
+    .lotus-node.is-bloomed .bud-caption {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+    }
+
+    /* Smooth Grid Row Reveal (no jerky max-height hack!) */
+    .bloom-card-grid {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 480px;
+      margin-top: -32px;
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-10px) scale(0.94);
+      pointer-events: none;
+      transition:
+        grid-template-rows 0.65s cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+        opacity 0.55s ease 110ms,
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+      will-change: opacity, transform;
+    }
+
+    .lotus-node.is-bloomed .bloom-card-grid {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .bloom-card-inner {
+      overflow: hidden;
+    }
+
+    /* Interactive ISFP trait pill */
+    .trait-pill {
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .trait-pill:hover {
+      transform: translateY(-1px);
+      border-color: #2c6d9c;
+    }
+    .trait-pill.active {
+      background-color: #e47594;
+      color: #ffffff;
+      border-color: #e47594;
+      box-shadow: 0 4px 12px rgba(228, 117, 148, 0.32);
+    }
+
+    /* ============================================================
+       DRAGONFLY CURSOR & SPARKLING POLLEN PARTICLES
+       ============================================================ */
+    @media (hover: hover) and (pointer: fine) {
+      html, body, a, button, .lotus-node, .trait-pill {
+        cursor: none !important;
+      }
+      #dragonfly-cursor {
+        display: block;
+      }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #dragonfly-cursor {
+        display: none !important;
+      }
+    }
+
+    #dragonfly-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 96px;
+      height: 88px;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate3d(-100px, -100px, 0);
+      will-change: transform;
+      filter: drop-shadow(0 5px 12px rgba(10, 60, 80, 0.30));
+      transition: opacity 0.2s ease;
+    }
+
+    /* Wing groups: upper pair flap fast, lower pair flap slightly offset */
+    @keyframes wingFlutterUpper {
+      0%, 100% { transform: scaleY(1) rotate(0deg); }
+      50%       { transform: scaleY(0.46) rotate(4deg); }
+    }
+    @keyframes wingFlutterLower {
+      0%, 100% { transform: scaleY(1) rotate(0deg); }
+      50%       { transform: scaleY(0.52) rotate(-3deg); }
+    }
+    @keyframes wingFlutterUpperSlow {
+      0%, 100% { transform: scaleY(1) rotate(0deg); }
+      50%       { transform: scaleY(0.80) rotate(2deg); }
+    }
+    @keyframes wingFlutterLowerSlow {
+      0%, 100% { transform: scaleY(1) rotate(0deg); }
+      50%       { transform: scaleY(0.84) rotate(-1.5deg); }
+    }
+
+    .df-wing-upper {
+      transform-origin: 48px 36px;
+      animation: wingFlutterUpper 0.13s ease-in-out infinite;
+    }
+    .df-wing-lower {
+      transform-origin: 48px 46px;
+      animation: wingFlutterLower 0.13s ease-in-out infinite 0.065s;
+    }
+
+    #dragonfly-cursor.is-perched .df-wing-upper {
+      animation: wingFlutterUpperSlow 0.44s ease-in-out infinite;
+    }
+    #dragonfly-cursor.is-perched .df-wing-lower {
+      animation: wingFlutterLowerSlow 0.44s ease-in-out infinite 0.22s;
+    }
+
+    @keyframes pollenRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.35);
+        opacity: 0;
+      }
+      18% {
+        opacity: 1;
+        transform: translate3d(calc(var(--dx, 0px) * 0.25), -26px, 0) scale(1.1);
+      }
+      65% {
+        opacity: 0.92;
+      }
+      100% {
+        transform: translate3d(var(--dx, 14px), var(--dy, -155px), 0) scale(0.2);
+        opacity: 0;
+      }
+    }
+
+    .pollen-spark {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      border-radius: 9999px;
+      will-change: transform, opacity;
+      animation: pollenRise var(--pdur, 1.9s) cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#f4b6c6] selection:text-[#163e52]">
+
+  <!-- Fresh Pastel Blue Backdrop -->
+  <div class="pastel-backdrop"></div>
+
+  <!-- Drifting Small Lotus Flowers & Green Lotus Leaves Layer -->
+  <div id="drifting-layer" aria-hidden="true"></div>
+
+  <!-- Shared SVG Gradients & Grain Filter for Lotuses -->
+  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      <!-- Image 1 & 2 Petal Gradient: coral-pink tip fading softly to creamy white -->
+      <linearGradient id="lotusPetalSoft" x1="0.5" y1="0" x2="0.5" y2="1">
+        <stop offset="0%" stop-color="#f67294"/>
+        <stop offset="32%" stop-color="#faa4ba"/>
+        <stop offset="72%" stop-color="#fde3ea"/>
+        <stop offset="100%" stop-color="#fff9ef"/>
+      </linearGradient>
+
+      <!-- Richer front petal gradient (Image 1 foreground petals & Image 2 veined petal) -->
+      <linearGradient id="lotusPetalFront" x1="0.5" y1="0" x2="0.5" y2="1">
+        <stop offset="0%" stop-color="#eb5d84"/>
+        <stop offset="40%" stop-color="#f79bb3"/>
+        <stop offset="78%" stop-color="#fde7ec"/>
+        <stop offset="100%" stop-color="#fbf7df"/>
+      </linearGradient>
+
+      <!-- Image 2 style inverse bud gradient: snowy tip fading to warm coral pink base -->
+      <linearGradient id="lotusPetalVeined" x1="0.5" y1="0" x2="0.5" y2="1">
+        <stop offset="0%" stop-color="#fff7f9"/>
+        <stop offset="28%" stop-color="#fcb4c5"/>
+        <stop offset="75%" stop-color="#fa87a2"/>
+        <stop offset="100%" stop-color="#f06888"/>
+      </linearGradient>
+
+      <!-- Golden lotus seedpod (Image 1!) -->
+      <radialGradient id="podGold" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#f9f188"/>
+        <stop offset="68%" stop-color="#d7d556"/>
+        <stop offset="100%" stop-color="#9cc168"/>
+      </radialGradient>
+
+      <!-- Moss-pastel green lotus leaf (Image 2!) -->
+      <linearGradient id="lotusLeafGreen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#b4da80"/>
+        <stop offset="55%" stop-color="#8ec15b"/>
+        <stop offset="100%" stop-color="#6fa847"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#eff8fd]/82 border-b border-[#98cce8]/35">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 text-[#163e52] no-underline group">
+        <span class="w-9 h-9 rounded-full bg-white/90 border border-[#f09bb2]/70 flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.5C9.4 7.8 9.2 13.4 12 17.8C14.8 13.4 14.6 7.8 12 3.5Z" fill="#f27a99"/>
+            <path d="M12 17.8C7.8 16.2 5.2 12.2 6.2 8.4C9.4 10 11 13.8 12 17.8Z" fill="#f9c2d1"/>
+            <path d="M12 17.8C16.2 16.2 18.8 12.2 17.8 8.4C14.6 10 13 13.8 12 17.8Z" fill="#f9c2d1"/>
+          </svg>
+        </span>
+        <span class="font-display font-bold tracking-wide text-base sm:text-lg text-[#163e52]">Lê Thanh Trúc</span>
+      </a>
+
+      <button id="toggle-all-btn" type="button" onclick="toggleAllBlooms()" class="px-4 py-1.5 rounded-full bg-[#e47594] hover:bg-[#d26081] text-white text-xs sm:text-sm font-medium shadow-sm transition">
+        🌸 Nở tất cả hoa
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 pt-10 pb-24">
+
+    <!-- HERO SECTION -->
+    <section class="text-center mb-10 sm:mb-12 relative">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-[#7ec2e4]/60 text-xs sm:text-sm text-[#1d5473] mb-4 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-[#ea819e]"></span>
+        Trang giới thiệu bản thân • ISFP-T
+      </div>
+
+      <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#12384b]">
+        Lê Thanh Trúc
+      </h1>
+      <p class="mt-3.5 text-base sm:text-lg text-[#245670] max-w-xl mx-auto leading-relaxed">
+        “Mỗi búp sen trên dòng nước nhỏ là một mảnh tính cách riêng — dẫn chuồn chuồn đậu lên búp sen để hoa khẽ nở.”
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-sm sm:text-base">
+        <span class="px-4 py-1.5 rounded-full bg-white/85 border border-[#8ac4e2]/70 text-[#163e52] shadow-sm">
+          🎂 07/12/2009
+        </span>
+        <span class="px-4 py-1.5 rounded-full bg-white/85 border border-[#8ac4e2]/70 text-[#163e52] shadow-sm">
+          🏫 THPT Chuyên Bến Tre
+        </span>
+        <span class="px-4 py-1.5 rounded-full bg-[#f8dae3] border border-[#ea9ab0] text-[#7c2743] font-semibold shadow-sm">
+          🎨 ISFP-T • Nhà Thám Hiểm
+        </span>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         EXACT STREAM GEOMETRY MATCHING USER'S IMAGE 2 + 4 LOTUS FLOWERS
+         ================================================================= -->
+    <section class="relative min-h-[1280px]">
+
+      <!-- Exact Winding Sky-Blue Watercolor Stream (Faithful 1-to-1 to user's Image 2!) -->
+      <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <svg viewBox="0 0 800 1350" preserveAspectRatio="none" class="w-full h-full">
+          <defs>
+            <!-- Soft pastel sky-blue -> cerulean -> periwinkle watercolor wash -->
+            <linearGradient id="exactStreamGrad" x1="0.55" y1="0" x2="0.45" y2="1">
+              <stop offset="0%" stop-color="#b8dcff" stop-opacity="0.72"/>
+              <stop offset="22%" stop-color="#96c8fc" stop-opacity="0.82"/>
+              <stop offset="52%" stop-color="#7eb4fa" stop-opacity="0.88"/>
+              <stop offset="82%" stop-color="#699ef7" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#5587ef" stop-opacity="0.95"/>
+            </linearGradient>
+
+            <linearGradient id="exactStreamEdge" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5b88ea" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#7eb1f9" stop-opacity="0.22"/>
+            </linearGradient>
+
+            <!-- Soft grainy watercolor texture like Image 2 -->
+            <filter id="streamGrain" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" result="noise"/>
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.08 0" in="noise" result="softNoise"/>
+              <feComposite operator="in" in2="SourceGraphic"/>
+            </filter>
+
+            <!-- Smooth bottom fade-out mask for the end of the stream -->
+            <linearGradient id="streamMaskGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="white" stop-opacity="1"/>
+              <stop offset="76%" stop-color="white" stop-opacity="1"/>
+              <stop offset="91%" stop-color="white" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="white" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="streamFadeMask">
+              <rect x="0" y="0" width="800" height="1350" fill="url(#streamMaskGrad)"/>
+            </mask>
+          </defs>
+
+          <g mask="url(#streamFadeMask)">
+
+          <!-- Pale translucent outer halo along the bends (Image 2 soft edge!) -->
+          <path d="
+            M 605,40
+            C 578,66 410,82 425,118
+            C 440,152 695,155 680,208
+            C 665,260 205,295 215,382
+            C 225,468 530,492 535,555
+            C 540,618 785,625 785,688
+            C 785,752 105,745 108,828
+            C 110,910 305,945 275,998
+            C 245,1050 2,1080 2,1185
+            L 2,1350 L 800,1350 L 800,1115
+            C 685,1110 545,1095 555,1035
+            C 565,975 305,915 322,845
+            C 340,775 795,745 795,680
+            C 795,615 585,600 572,545
+            C 560,490 315,460 322,385
+            C 330,310 708,258 712,202
+            C 716,146 490,140 478,112
+            C 466,84 622,68 628,40 Z"
+            fill="#cfe6ff" fill-opacity="0.52"/>
+
+          <!-- Main Winding Stream matching exact silhouette of Image 2 -->
+          <path d="
+            M 612,42
+            C 588,65 430,82 444,116
+            C 458,150 676,158 662,208
+            C 648,258 228,298 238,382
+            C 248,466 516,492 522,554
+            C 528,616 765,626 762,686
+            C 758,746 132,746 135,828
+            C 138,910 318,942 292,996
+            C 266,1050 24,1082 22,1186
+            L 22,1350 L 800,1350 L 800,1140
+            C 685,1135 538,1118 548,1045
+            C 558,972 288,916 306,846
+            C 324,776 778,744 780,680
+            C 782,616 572,598 560,544
+            C 548,490 302,460 310,384
+            C 318,308 692,256 696,202
+            C 700,148 476,140 464,112
+            C 452,84 610,66 620,42 Z"
+            fill="url(#exactStreamGrad)"/>
+
+          <!-- Soft grainy stipple overlay matching Image 2 watercolor paper -->
+          <path d="
+            M 612,42
+            C 588,65 430,82 444,116
+            C 458,150 676,158 662,208
+            C 648,258 228,298 238,382
+            C 248,466 516,492 522,554
+            C 528,616 765,626 762,686
+            C 758,746 132,746 135,828
+            C 138,910 318,942 292,996
+            C 266,1050 24,1082 22,1186
+            L 22,1350 L 800,1350 L 800,1140
+            C 685,1135 538,1118 548,1045
+            C 558,972 288,916 306,846
+            C 324,776 778,744 780,680
+            C 782,616 572,598 560,544
+            C 548,490 302,460 310,384
+            C 318,308 692,256 696,202
+            C 700,148 476,140 464,112
+            C 452,84 610,66 620,42 Z"
+            fill="#4d7de6" filter="url(#streamGrain)" opacity="0.45"/>
+
+          <!-- Deeper periwinkle-blue inner bank curves (Image 2 shading!) -->
+          <path d="M 656,175 C 680,192 678,220 622,245 C 660,218 668,194 642,175 Z" fill="#5b84ea" fill-opacity="0.42"/>
+          <path d="M 520,548 C 512,585 450,602 415,638 C 468,612 522,584 534,548 Z" fill="#5b84ea" fill-opacity="0.38"/>
+          <path d="M 532,690 C 608,712 725,700 762,672 C 745,715 628,728 532,690 Z" fill="#4f7be6" fill-opacity="0.36"/>
+          <path d="M 185,875 C 245,915 318,950 286,996 C 260,1035 162,1072 100,1110 C 175,1072 285,1030 305,988 C 324,946 250,908 185,875 Z" fill="#5982eb" fill-opacity="0.42"/>
+          <path d="M 548,1045 C 542,1105 645,1135 800,1140 L 800,1260 C 655,1235 552,1170 548,1045 Z" fill="#4874e5" fill-opacity="0.42"/>
+          <path d="M 22,1205 C 125,1190 250,1245 310,1350 L 22,1350 Z" fill="#5381eb" fill-opacity="0.45"/>
+
+          <!-- Smooth continuous white water ribbons inside the stream (NO dashes, exactly like Image 2!) -->
+          <path d="M 616,46 C 594,68 446,84 456,115 C 466,146 664,158 652,206 C 640,254 252,302 262,384 C 272,466 534,492 542,552 C 550,612 746,626 742,684 C 738,742 162,750 166,828 C 170,906 336,938 312,994 C 288,1050 148,1138 118,1346"
+                stroke="#ffffff" stroke-width="1.8" stroke-opacity="0.72" fill="none" stroke-linecap="round"/>
+
+          <path d="M 488,528 C 505,575 450,602 425,630" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.65" fill="none" stroke-linecap="round"/>
+          <path d="M 595,692 C 655,706 725,692 752,670" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.65" fill="none" stroke-linecap="round"/>
+          <path d="M 295,856 C 325,922 505,982 528,1048 C 552,1114 605,1225 695,1346" stroke="#ffffff" stroke-width="2" stroke-opacity="0.68" fill="none" stroke-linecap="round"/>
+          <path d="M 472,1148 C 448,1210 475,1278 525,1348 L 496,1348 C 446,1278 422,1210 452,1148 Z" fill="#ffffff" fill-opacity="0.48"/>
+
+          <!-- Small wispy offshoot ripples on the sides (exact match to Image 2!) -->
+          <path d="M 404,98 C 378,96 368,112 384,124" stroke="#b6dcff" stroke-width="6" stroke-opacity="0.62" fill="none" stroke-linecap="round"/>
+          <path d="M 102,752 C 66,758 45,786 12,792" stroke="#c3e3ff" stroke-width="10" stroke-opacity="0.58" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- =========================================================
+           4 INTERACTIVE LOTUS FLOWERS ALONG THE STREAM
+           ========================================================= -->
+      <div class="relative z-10 space-y-12 sm:space-y-16 pt-4">
+
+        <!-- FLOWER 1 (LEFT) — HỒ SƠ CÁ NHÂN -->
+        <div class="flex justify-center md:justify-start md:pl-2">
+          <div id="lotus-1" class="lotus-node w-full md:w-[58%]" tabindex="0" role="button" aria-expanded="false">
+            <div class="lotus-mist"></div>
+
+            <!-- Botanical Watercolor Lotus (Bud -> Full Image 1 & 2 Bloom + Companion Bud) -->
+            <div class="lotus-svg-stage">
+              <svg viewBox="0 0 360 235" class="w-full h-full overflow-visible">
+                <!-- Stem, Wavy Lotus Leaf & Companion Lotus Bud on Right (Image 1 & 2!) -->
+                <g class="p-leaf">
+                  <path d="M180,188 Q186,210 194,232" stroke="#6aa242" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+                  <path d="M96,192 C114,172 154,176 184,186 C218,172 256,174 272,196 C256,216 212,220 176,212 C136,218 104,208 96,192 Z"
+                        fill="url(#lotusLeafGreen)" opacity="0.88"/>
+                  <path d="M182,190 Q146,192 118,198 M182,190 Q222,188 252,196" stroke="#c7e89d" stroke-width="1" stroke-opacity="0.7" fill="none"/>
+                  <!-- Companion small lotus bud on slender stem -->
+                  <path d="M292,158 Q286,194 274,228" stroke="#6aa242" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                  <g transform="translate(292, 158) rotate(8)">
+                    <path d="M0,4 C-14,-8 -14,-30 0,-42 C14,-30 14,-8 0,4 Z" fill="url(#lotusPetalVeined)"/>
+                    <path d="M-2,3 C-16,-6 -18,-24 -8,-34 C-3,-22 -1,-9 -2,3 Z" fill="url(#lotusPetalFront)" opacity="0.85"/>
+                    <path d="M2,3 C16,-6 18,-24 8,-34 C3,-22 1,-9 2,3 Z" fill="url(#lotusPetalFront)" opacity="0.85"/>
+                    <path d="M0,1 L0,-34" stroke="#d94e71" stroke-opacity="0.25" stroke-width="0.8"/>
+                  </g>
+                </g>
+
+                <!-- Broad Horizontal Wing Petals (Image 1 spread!) -->
+                <path class="petal-anim p-wing-l" d="M180,188 C124,156 90,100 116,46 C154,72 180,130 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-wing-r" d="M180,188 C236,156 270,100 244,46 C206,72 180,130 180,188 Z" fill="url(#lotusPetalSoft)"/>
+
+                <!-- Broad Lower Drooping Translucent Petals (Image 1!) -->
+                <path class="petal-anim p-drop-l" d="M180,188 C138,164 118,116 136,72 C164,98 182,144 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-drop-r" d="M180,188 C222,164 242,116 224,72 C196,98 178,144 180,188 Z" fill="url(#lotusPetalSoft)"/>
+
+                <!-- Broad Back Layer Pointed Petals -->
+                <path class="petal-anim p-back-l" d="M180,188 C126,146 114,78 144,28 C176,64 186,128 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-back-r" d="M180,188 C234,146 246,78 216,28 C184,64 174,128 180,188 Z" fill="url(#lotusPetalSoft)"/>
+
+                <!-- Golden Lotus Seedpod (Image 1!) -->
+                <g class="p-pod">
+                  <path d="M156,134 L165,182 L195,182 L204,134 Z" fill="url(#podGold)"/>
+                  <ellipse cx="180" cy="134" rx="24" ry="8.5" fill="#faf38c" stroke="#d5cb4f" stroke-width="1"/>
+                  <circle cx="170" cy="133" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="180" cy="131" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="190" cy="133" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="175" cy="137" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="185" cy="137" r="1.8" fill="#9a8d2c"/>
+                </g>
+
+                <!-- Broad Mid Layer Petals with delicate veins (Image 2!) -->
+                <g class="petal-anim p-mid-l">
+                  <path d="M180,190 C122,154 110,92 142,42 C176,76 186,134 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M179,182 Q154,122 146,58 M179,182 Q138,134 130,92" stroke="#d94e71" stroke-opacity="0.28" stroke-width="0.9" fill="none"/>
+                </g>
+                <g class="petal-anim p-mid-r">
+                  <path d="M180,190 C238,154 250,92 218,42 C184,76 174,134 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M181,182 Q206,122 214,58 M181,182 Q222,134 230,92" stroke="#d94e71" stroke-opacity="0.28" stroke-width="0.9" fill="none"/>
+                </g>
+
+                <!-- Broad Center Tall Petal (Bud core -> Back Crown!) -->
+                <g class="petal-anim p-center">
+                  <path d="M180,190 C124,142 124,70 180,20 C236,70 236,142 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M180,184 L180,36 M180,184 Q156,114 156,58 M180,184 Q204,114 204,58" stroke="#d94e71" stroke-opacity="0.25" stroke-width="0.9" fill="none"/>
+                </g>
+
+                <!-- Broad Front Cupping Petals (Image 1 rich coral-rose!) -->
+                <path class="petal-anim p-front-l" d="M180,190 C130,168 120,114 146,68 C176,96 188,148 180,190 Z" fill="url(#lotusPetalFront)"/>
+                <path class="petal-anim p-front-r" d="M180,190 C230,168 240,114 214,68 C184,96 172,148 180,190 Z" fill="url(#lotusPetalFront)"/>
+              </svg>
+            </div>
+
+            <!-- Closed Bud Caption -->
+            <div class="bud-caption">
+              <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/92 backdrop-blur-sm border border-[#f2a8bc] shadow-md text-base font-semibold text-[#163e52]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#e47594] animate-pulse"></span>
+                <span>01 • Hồ Sơ Cá Nhân</span>
+              </div>
+            </div>
+
+            <!-- Smoothly Revealed Card Inside Bloomed Lotus -->
+            <div class="bloom-card-grid">
+              <div class="bloom-card-inner">
+                <div class="bg-white/92 backdrop-blur-md rounded-3xl p-7 sm:p-8 border border-[#f2a8bc]/75 shadow-[0_18px_40px_rgba(22,62,82,0.16)] text-center">
+                  <span class="inline-block text-xs sm:text-sm uppercase tracking-widest font-semibold text-[#d65b7d] mb-1">
+                    Đóa Sen 01 • Giới Thiệu
+                  </span>
+                  <h2 class="font-display text-2xl sm:text-[32px] font-bold text-[#12384b] mb-4">Hồ Sơ Cá Nhân</h2>
+
+                  <div class="space-y-3 text-base sm:text-[17px] text-left bg-[#f6fbfe] rounded-2xl p-4 sm:p-5 border border-[#cbe4f5]">
+                    <div class="flex justify-between gap-3 border-b border-[#d9ecf8] pb-2">
+                      <span class="text-[#396d88] font-medium">Họ &amp; Tên</span>
+                      <span class="font-bold text-[#12384b]">Lê Thanh Trúc</span>
+                    </div>
+                    <div class="flex justify-between gap-3 border-b border-[#d9ecf8] pb-2">
+                      <span class="text-[#396d88] font-medium">Ngày sinh</span>
+                      <span class="font-bold text-[#12384b]">07/12/2009</span>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                      <span class="text-[#396d88] font-medium">Trường học</span>
+                      <span class="font-bold text-[#12384b] text-right">THPT Chuyên Bến Tre</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLOWER 2 (RIGHT) — BẢN SẮC ISFP-T -->
+        <div class="flex justify-center md:justify-end md:pr-2">
+          <div id="lotus-2" class="lotus-node w-full md:w-[58%]" tabindex="0" role="button" aria-expanded="false">
+            <div class="lotus-mist"></div>
+
+            <div class="lotus-svg-stage">
+              <svg viewBox="0 0 360 235" class="w-full h-full overflow-visible">
+                <g class="p-leaf">
+                  <path d="M180,188 Q174,210 166,232" stroke="#6aa242" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+                  <path d="M96,192 C114,172 154,176 184,186 C218,172 256,174 272,196 C256,216 212,220 176,212 C136,218 104,208 96,192 Z" fill="url(#lotusLeafGreen)" opacity="0.88"/>
+                  <path d="M182,190 Q146,192 118,198 M182,190 Q222,188 252,196" stroke="#c7e89d" stroke-width="1" stroke-opacity="0.7" fill="none"/>
+                  <!-- Companion small lotus bud on Left -->
+                  <path d="M68,158 Q74,194 86,228" stroke="#6aa242" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                  <g transform="translate(68, 158) rotate(-8)">
+                    <path d="M0,4 C-14,-8 -14,-30 0,-42 C14,-30 14,-8 0,4 Z" fill="url(#lotusPetalVeined)"/>
+                    <path d="M-2,3 C-16,-6 -18,-24 -8,-34 C-3,-22 -1,-9 -2,3 Z" fill="url(#lotusPetalFront)" opacity="0.85"/>
+                    <path d="M2,3 C16,-6 18,-24 8,-34 C3,-22 1,-9 2,3 Z" fill="url(#lotusPetalFront)" opacity="0.85"/>
+                    <path d="M0,1 L0,-34" stroke="#d94e71" stroke-opacity="0.25" stroke-width="0.8"/>
+                  </g>
+                </g>
+                <path class="petal-anim p-wing-l" d="M180,188 C124,156 90,100 116,46 C154,72 180,130 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-wing-r" d="M180,188 C236,156 270,100 244,46 C206,72 180,130 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-drop-l" d="M180,188 C138,164 118,116 136,72 C164,98 182,144 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-drop-r" d="M180,188 C222,164 242,116 224,72 C196,98 178,144 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-back-l" d="M180,188 C126,146 114,78 144,28 C176,64 186,128 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-back-r" d="M180,188 C234,146 246,78 216,28 C184,64 174,128 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <g class="p-pod">
+                  <path d="M156,134 L165,182 L195,182 L204,134 Z" fill="url(#podGold)"/>
+                  <ellipse cx="180" cy="134" rx="24" ry="8.5" fill="#faf38c" stroke="#d5cb4f" stroke-width="1"/>
+                  <circle cx="170" cy="133" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="180" cy="131" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="190" cy="133" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="175" cy="137" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="185" cy="137" r="1.8" fill="#9a8d2c"/>
+                </g>
+                <g class="petal-anim p-mid-l">
+                  <path d="M180,190 C122,154 110,92 142,42 C176,76 186,134 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M179,182 Q154,122 146,58 M179,182 Q138,134 130,92" stroke="#d94e71" stroke-opacity="0.28" stroke-width="0.9" fill="none"/>
+                </g>
+                <g class="petal-anim p-mid-r">
+                  <path d="M180,190 C238,154 250,92 218,42 C184,76 174,134 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M181,182 Q206,122 214,58 M181,182 Q222,134 230,92" stroke="#d94e71" stroke-opacity="0.28" stroke-width="0.9" fill="none"/>
+                </g>
+                <g class="petal-anim p-center">
+                  <path d="M180,190 C124,142 124,70 180,20 C236,70 236,142 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M180,184 L180,36 M180,184 Q156,114 156,58 M180,184 Q204,114 204,58" stroke="#d94e71" stroke-opacity="0.25" stroke-width="0.9" fill="none"/>
+                </g>
+                <path class="petal-anim p-front-l" d="M180,190 C130,168 120,114 146,68 C176,96 188,148 180,190 Z" fill="url(#lotusPetalFront)"/>
+                <path class="petal-anim p-front-r" d="M180,190 C230,168 240,114 214,68 C184,96 172,148 180,190 Z" fill="url(#lotusPetalFront)"/>
+              </svg>
+            </div>
+
+            <div class="bud-caption">
+              <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/92 backdrop-blur-sm border border-[#f2a8bc] shadow-md text-base font-semibold text-[#163e52]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#e47594] animate-pulse"></span>
+                <span>02 • Tính Cách ISFP-T</span>
+              </div>
+            </div>
+
+            <div class="bloom-card-grid">
+              <div class="bloom-card-inner">
+                <div class="bg-white/92 backdrop-blur-md rounded-3xl p-7 sm:p-8 border border-[#f2a8bc]/75 shadow-[0_18px_40px_rgba(22,62,82,0.16)] text-center">
+                  <span class="inline-block text-xs sm:text-sm uppercase tracking-widest font-semibold text-[#d65b7d] mb-1">
+                    Đóa Sen 02 • 16Personalities
+                  </span>
+                  <h2 class="font-display text-2xl sm:text-[32px] font-bold text-[#12384b] mb-2">Nhà Thám Hiểm (ISFP-T)</h2>
+                  <p class="text-sm sm:text-base text-[#396d88] mb-3.5">Chạm từng chữ cái để xem chi tiết</p>
+
+                  <div class="flex justify-center gap-2.5 mb-3.5" role="tablist">
+                    <button type="button" onclick="selectTrait(event, 'I', this)" class="trait-pill active w-11 h-11 rounded-full border border-[#8cc4e4] font-bold text-base">I</button>
+                    <button type="button" onclick="selectTrait(event, 'S', this)" class="trait-pill w-11 h-11 rounded-full bg-[#f3f9fd] border border-[#8cc4e4] text-[#163e52] font-bold text-base">S</button>
+                    <button type="button" onclick="selectTrait(event, 'F', this)" class="trait-pill w-11 h-11 rounded-full bg-[#f3f9fd] border border-[#8cc4e4] text-[#163e52] font-bold text-base">F</button>
+                    <button type="button" onclick="selectTrait(event, 'P', this)" class="trait-pill w-11 h-11 rounded-full bg-[#f3f9fd] border border-[#8cc4e4] text-[#163e52] font-bold text-base">P</button>
+                    <button type="button" onclick="selectTrait(event, 'T', this)" class="trait-pill w-11 h-11 rounded-full bg-[#f3f9fd] border border-[#f2a8bc] text-[#163e52] font-bold text-base">-T</button>
+                  </div>
+
+                  <div id="trait-detail" class="bg-[#f6fbfe] rounded-2xl p-4 sm:p-5 border border-[#cbe4f5] text-[#12384b] min-h-[100px] flex flex-col justify-center">
+                    <div class="font-bold text-[#d65b7d] mb-1 text-base sm:text-[17px]">I — Hướng nội (Introverted)</div>
+                    <div class="text-[15px] sm:text-base leading-relaxed">Nạp năng lượng trong không gian yên tĩnh, trân trọng những kết nối sâu sắc và chân thành.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLOWER 3 (LEFT) — ĐIỂM SÁNG CÁ TÍNH -->
+        <div class="flex justify-center md:justify-start md:pl-2">
+          <div id="lotus-3" class="lotus-node w-full md:w-[58%]" tabindex="0" role="button" aria-expanded="false">
+            <div class="lotus-mist"></div>
+
+            <div class="lotus-svg-stage">
+              <svg viewBox="0 0 360 235" class="w-full h-full overflow-visible">
+                <g class="p-leaf">
+                  <path d="M180,188 Q186,210 194,232" stroke="#6aa242" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+                  <path d="M96,192 C114,172 154,176 184,186 C218,172 256,174 272,196 C256,216 212,220 176,212 C136,218 104,208 96,192 Z" fill="url(#lotusLeafGreen)" opacity="0.88"/>
+                  <path d="M182,190 Q146,192 118,198 M182,190 Q222,188 252,196" stroke="#c7e89d" stroke-width="1" stroke-opacity="0.7" fill="none"/>
+                  <!-- Companion small lotus bud on Right -->
+                  <path d="M292,158 Q286,194 274,228" stroke="#6aa242" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                  <g transform="translate(292, 158) rotate(8)">
+                    <path d="M0,4 C-14,-8 -14,-30 0,-42 C14,-30 14,-8 0,4 Z" fill="url(#lotusPetalVeined)"/>
+                    <path d="M-2,3 C-16,-6 -18,-24 -8,-34 C-3,-22 -1,-9 -2,3 Z" fill="url(#lotusPetalFront)" opacity="0.85"/>
+                    <path d="M2,3 C16,-6 18,-24 8,-34 C3,-22 1,-9 2,3 Z" fill="url(#lotusPetalFront)" opacity="0.85"/>
+                    <path d="M0,1 L0,-34" stroke="#d94e71" stroke-opacity="0.25" stroke-width="0.8"/>
+                  </g>
+                </g>
+                <path class="petal-anim p-wing-l" d="M180,188 C124,156 90,100 116,46 C154,72 180,130 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-wing-r" d="M180,188 C236,156 270,100 244,46 C206,72 180,130 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-drop-l" d="M180,188 C138,164 118,116 136,72 C164,98 182,144 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-drop-r" d="M180,188 C222,164 242,116 224,72 C196,98 178,144 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-back-l" d="M180,188 C126,146 114,78 144,28 C176,64 186,128 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-back-r" d="M180,188 C234,146 246,78 216,28 C184,64 174,128 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <g class="p-pod">
+                  <path d="M156,134 L165,182 L195,182 L204,134 Z" fill="url(#podGold)"/>
+                  <ellipse cx="180" cy="134" rx="24" ry="8.5" fill="#faf38c" stroke="#d5cb4f" stroke-width="1"/>
+                  <circle cx="170" cy="133" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="180" cy="131" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="190" cy="133" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="175" cy="137" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="185" cy="137" r="1.8" fill="#9a8d2c"/>
+                </g>
+                <g class="petal-anim p-mid-l">
+                  <path d="M180,190 C122,154 110,92 142,42 C176,76 186,134 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M179,182 Q154,122 146,58 M179,182 Q138,134 130,92" stroke="#d94e71" stroke-opacity="0.28" stroke-width="0.9" fill="none"/>
+                </g>
+                <g class="petal-anim p-mid-r">
+                  <path d="M180,190 C238,154 250,92 218,42 C184,76 174,134 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M181,182 Q206,122 214,58 M181,182 Q222,134 230,92" stroke="#d94e71" stroke-opacity="0.28" stroke-width="0.9" fill="none"/>
+                </g>
+                <g class="petal-anim p-center">
+                  <path d="M180,190 C124,142 124,70 180,20 C236,70 236,142 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M180,184 L180,36 M180,184 Q156,114 156,58 M180,184 Q204,114 204,58" stroke="#d94e71" stroke-opacity="0.25" stroke-width="0.9" fill="none"/>
+                </g>
+                <path class="petal-anim p-front-l" d="M180,190 C130,168 120,114 146,68 C176,96 188,148 180,190 Z" fill="url(#lotusPetalFront)"/>
+                <path class="petal-anim p-front-r" d="M180,190 C230,168 240,114 214,68 C184,96 172,148 180,190 Z" fill="url(#lotusPetalFront)"/>
+              </svg>
+            </div>
+
+            <div class="bud-caption">
+              <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/92 backdrop-blur-sm border border-[#f2a8bc] shadow-md text-base font-semibold text-[#163e52]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#e47594] animate-pulse"></span>
+                <span>03 • Điểm Sáng Cá Tính</span>
+              </div>
+            </div>
+
+            <div class="bloom-card-grid">
+              <div class="bloom-card-inner">
+                <div class="bg-white/92 backdrop-blur-md rounded-3xl p-7 sm:p-8 border border-[#f2a8bc]/75 shadow-[0_18px_40px_rgba(22,62,82,0.16)] text-center">
+                  <span class="inline-block text-xs sm:text-sm uppercase tracking-widest font-semibold text-[#d65b7d] mb-1">
+                    Đóa Sen 03 • Nét Riêng
+                  </span>
+                  <h2 class="font-display text-2xl sm:text-[32px] font-bold text-[#12384b] mb-4">Điểm Sáng Cá Tính</h2>
+
+                  <ul class="space-y-3 text-left text-base sm:text-[17px]">
+                    <li class="flex items-start gap-2.5 bg-[#f6fbfe] rounded-xl px-4 py-3 border border-[#cbe4f5]">
+                      <span class="text-[#e47594] font-bold">✦</span>
+                      <span><strong>Tâm hồn nghệ sĩ:</strong> Có gu thẩm mỹ tinh tế, biến đời thường thành nghệ thuật.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5 bg-[#f6fbfe] rounded-xl px-4 py-3 border border-[#cbe4f5]">
+                      <span class="text-[#e47594] font-bold">✦</span>
+                      <span><strong>Cởi mở &amp; Bao dung:</strong> Tôn trọng sự khác biệt, lắng nghe không phán xét.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5 bg-[#f6fbfe] rounded-xl px-4 py-3 border border-[#cbe4f5]">
+                      <span class="text-[#e47594] font-bold">✦</span>
+                      <span><strong>Chân thành &amp; Ấm áp:</strong> Dễ mến, tinh tế và truyền cảm hứng nhẹ nhàng.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5 bg-[#f6fbfe] rounded-xl px-4 py-3 border border-[#cbe4f5]">
+                      <span class="text-[#e47594] font-bold">✦</span>
+                      <span><strong>Sống trọn hiện tại:</strong> Cảm nhận sắc màu và niềm vui từ điều giản dị.</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLOWER 4 (RIGHT) — GÓC NHỎ CÂN BẰNG -->
+        <div class="flex justify-center md:justify-end md:pr-2">
+          <div id="lotus-4" class="lotus-node w-full md:w-[58%]" tabindex="0" role="button" aria-expanded="false">
+            <div class="lotus-mist"></div>
+
+            <div class="lotus-svg-stage">
+              <svg viewBox="0 0 360 235" class="w-full h-full overflow-visible">
+                <g class="p-leaf">
+                  <path d="M180,188 Q174,210 166,232" stroke="#6aa242" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+                  <path d="M96,192 C114,172 154,176 184,186 C218,172 256,174 272,196 C256,216 212,220 176,212 C136,218 104,208 96,192 Z" fill="url(#lotusLeafGreen)" opacity="0.88"/>
+                  <path d="M182,190 Q146,192 118,198 M182,190 Q222,188 252,196" stroke="#c7e89d" stroke-width="1" stroke-opacity="0.7" fill="none"/>
+                  <!-- Companion small lotus bud on Left -->
+                  <path d="M68,158 Q74,194 86,228" stroke="#6aa242" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                  <g transform="translate(68, 158) rotate(-8)">
+                    <path d="M0,4 C-14,-8 -14,-30 0,-42 C14,-30 14,-8 0,4 Z" fill="url(#lotusPetalVeined)"/>
+                    <path d="M-2,3 C-16,-6 -18,-24 -8,-34 C-3,-22 -1,-9 -2,3 Z" fill="url(#lotusPetalFront)" opacity="0.85"/>
+                    <path d="M2,3 C16,-6 18,-24 8,-34 C3,-22 1,-9 2,3 Z" fill="url(#lotusPetalFront)" opacity="0.85"/>
+                    <path d="M0,1 L0,-34" stroke="#d94e71" stroke-opacity="0.25" stroke-width="0.8"/>
+                  </g>
+                </g>
+                <path class="petal-anim p-wing-l" d="M180,188 C124,156 90,100 116,46 C154,72 180,130 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-wing-r" d="M180,188 C236,156 270,100 244,46 C206,72 180,130 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-drop-l" d="M180,188 C138,164 118,116 136,72 C164,98 182,144 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-drop-r" d="M180,188 C222,164 242,116 224,72 C196,98 178,144 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-back-l" d="M180,188 C126,146 114,78 144,28 C176,64 186,128 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <path class="petal-anim p-back-r" d="M180,188 C234,146 246,78 216,28 C184,64 174,128 180,188 Z" fill="url(#lotusPetalSoft)"/>
+                <g class="p-pod">
+                  <path d="M156,134 L165,182 L195,182 L204,134 Z" fill="url(#podGold)"/>
+                  <ellipse cx="180" cy="134" rx="24" ry="8.5" fill="#faf38c" stroke="#d5cb4f" stroke-width="1"/>
+                  <circle cx="170" cy="133" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="180" cy="131" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="190" cy="133" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="175" cy="137" r="1.8" fill="#9a8d2c"/>
+                  <circle cx="185" cy="137" r="1.8" fill="#9a8d2c"/>
+                </g>
+                <g class="petal-anim p-mid-l">
+                  <path d="M180,190 C122,154 110,92 142,42 C176,76 186,134 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M179,182 Q154,122 146,58 M179,182 Q138,134 130,92" stroke="#d94e71" stroke-opacity="0.28" stroke-width="0.9" fill="none"/>
+                </g>
+                <g class="petal-anim p-mid-r">
+                  <path d="M180,190 C238,154 250,92 218,42 C184,76 174,134 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M181,182 Q206,122 214,58 M181,182 Q222,134 230,92" stroke="#d94e71" stroke-opacity="0.28" stroke-width="0.9" fill="none"/>
+                </g>
+                <g class="petal-anim p-center">
+                  <path d="M180,190 C124,142 124,70 180,20 C236,70 236,142 180,190 Z" fill="url(#lotusPetalVeined)"/>
+                  <path d="M180,184 L180,36 M180,184 Q156,114 156,58 M180,184 Q204,114 204,58" stroke="#d94e71" stroke-opacity="0.25" stroke-width="0.9" fill="none"/>
+                </g>
+                <path class="petal-anim p-front-l" d="M180,190 C130,168 120,114 146,68 C176,96 188,148 180,190 Z" fill="url(#lotusPetalFront)"/>
+                <path class="petal-anim p-front-r" d="M180,190 C230,168 240,114 214,68 C184,96 172,148 180,190 Z" fill="url(#lotusPetalFront)"/>
+              </svg>
+            </div>
+
+            <div class="bud-caption">
+              <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white/92 backdrop-blur-sm border border-[#f2a8bc] shadow-md text-base font-semibold text-[#163e52]">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#e47594] animate-pulse"></span>
+                <span>04 • Góc Nhỏ Cân Bằng</span>
+              </div>
+            </div>
+
+            <div class="bloom-card-grid">
+              <div class="bloom-card-inner">
+                <div class="bg-white/92 backdrop-blur-md rounded-3xl p-7 sm:p-8 border border-[#f2a8bc]/75 shadow-[0_18px_40px_rgba(22,62,82,0.16)] text-center">
+                  <span class="inline-block text-xs sm:text-sm uppercase tracking-widest font-semibold text-[#d65b7d] mb-1">
+                    Đóa Sen 04 • Tự Hoàn Thiện
+                  </span>
+                  <h2 class="font-display text-2xl sm:text-[32px] font-bold text-[#12384b] mb-4">Góc Nhỏ Cân Bằng</h2>
+
+                  <div class="space-y-3 text-left text-base sm:text-[17px]">
+                    <div class="bg-[#f6fbfe] rounded-xl p-3.5 border-l-4 border-[#5da2e8]">
+                      <strong class="text-[#235d8a]">Không thích gò bó:</strong> Dễ căng thẳng với khuôn khổ cứng nhắc; tỏa sáng nhất trong không gian cởi mở.
+                    </div>
+                    <div class="bg-[#f6fbfe] rounded-xl p-3.5 border-l-4 border-[#e47594]">
+                      <strong class="text-[#b84668]">Nhạy cảm (-T):</strong> Suy nghĩ sâu sắc trước góp ý, biến cảm xúc thành động lực tiến bộ.
+                    </div>
+                    <div class="bg-[#f6fbfe] rounded-xl p-3.5 border-l-4 border-[#6cc4d4]">
+                      <strong class="text-[#1f6b7a]">Cân bằng nhịp bước:</strong> Kết hợp cảm hứng tự do cùng mục tiêu dài hạn vững vàng.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="mt-16 text-center text-sm sm:text-base text-[#2c5d78]">
+      <p>Lê Thanh Trúc • THPT Chuyên Bến Tre • ISFP-T</p>
+    </footer>
+  </main>
+
+  <!-- Custom SVG Dragonfly Cursor (Chuồn Chuồn) & Pollen Layer -->
+  <div id="pollen-layer" aria-hidden="true"></div>
+  <div id="dragonfly-cursor" aria-hidden="true">
+    <svg viewBox="0 0 96 88" fill="none" class="w-full h-full" overflow="visible">
+      <defs>
+        <!-- Upper wing: vivid teal-green-gold iridescent like reference photo -->
+        <linearGradient id="dfUpWingL" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a8e8d0" stop-opacity="0.90"/>
+          <stop offset="30%" stop-color="#5dd4a0" stop-opacity="0.85"/>
+          <stop offset="62%" stop-color="#2ab87a" stop-opacity="0.82"/>
+          <stop offset="88%" stop-color="#c8d460" stop-opacity="0.78"/>
+          <stop offset="100%" stop-color="#e8e870" stop-opacity="0.70"/>
+        </linearGradient>
+        <linearGradient id="dfUpWingR" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a8e8d0" stop-opacity="0.90"/>
+          <stop offset="30%" stop-color="#5dd4a0" stop-opacity="0.85"/>
+          <stop offset="62%" stop-color="#2ab87a" stop-opacity="0.82"/>
+          <stop offset="88%" stop-color="#c8d460" stop-opacity="0.78"/>
+          <stop offset="100%" stop-color="#e8e870" stop-opacity="0.70"/>
+        </linearGradient>
+        <!-- Lower wing: slightly different teal-cyan-green shade -->
+        <linearGradient id="dfLoWingL" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#78dfc8" stop-opacity="0.88"/>
+          <stop offset="45%" stop-color="#32b8c0" stop-opacity="0.80"/>
+          <stop offset="88%" stop-color="#b2d454" stop-opacity="0.75"/>
+        </linearGradient>
+        <linearGradient id="dfLoWingR" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#78dfc8" stop-opacity="0.88"/>
+          <stop offset="45%" stop-color="#32b8c0" stop-opacity="0.80"/>
+          <stop offset="88%" stop-color="#b2d454" stop-opacity="0.75"/>
+        </linearGradient>
+        <!-- Body: amber thorax → teal upper → iridescent blue abdomen (matches photo) -->
+        <linearGradient id="dfThorax" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c47a18"/>
+          <stop offset="40%" stop-color="#e09028"/>
+          <stop offset="70%" stop-color="#3acc98"/>
+          <stop offset="100%" stop-color="#12a07a"/>
+        </linearGradient>
+        <linearGradient id="dfAbdomen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#18b48a"/>
+          <stop offset="25%" stop-color="#0890b8"/>
+          <stop offset="55%" stop-color="#0a6098"/>
+          <stop offset="82%" stop-color="#1030a0"/>
+          <stop offset="100%" stop-color="#0c1a78"/>
+        </linearGradient>
+        <!-- Amber compound eyes -->
+        <radialGradient id="dfEye" cx="40%" cy="35%" r="58%">
+          <stop offset="0%" stop-color="#f0a830"/>
+          <stop offset="50%" stop-color="#c06010"/>
+          <stop offset="100%" stop-color="#8a2808"/>
+        </radialGradient>
+      </defs>
+
+      <!-- ========== UPPER WING PAIR (larger, spread wide) ========== -->
+      <g class="df-wing-upper">
+        <!-- Left upper wing: broad teardrop spreading left-upward -->
+        <path d="M44,36 C38,28 20,14 4,18 C2,24 10,32 24,34 C32,36 40,36 44,37 Z"
+              fill="url(#dfUpWingL)" stroke="#48c890" stroke-width="0.7" stroke-opacity="0.8"/>
+        <!-- Wing venation: fine white lines -->
+        <path d="M42,36 C32,26 18,18 6,20" stroke="#ffffff" stroke-width="0.5" stroke-opacity="0.55" fill="none"/>
+        <path d="M40,36 C30,30 16,24 8,28" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.45" fill="none"/>
+        <path d="M38,36 C28,32 18,30 12,34" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.40" fill="none"/>
+        <path d="M36,37 C26,36 16,36 10,38" stroke="#b8f0d8" stroke-width="0.4" stroke-opacity="0.50" fill="none"/>
+        <!-- Right upper wing: mirror -->
+        <path d="M52,36 C58,28 76,14 92,18 C94,24 86,32 72,34 C64,36 56,36 52,37 Z"
+              fill="url(#dfUpWingR)" stroke="#48c890" stroke-width="0.7" stroke-opacity="0.8"/>
+        <path d="M54,36 C64,26 78,18 90,20" stroke="#ffffff" stroke-width="0.5" stroke-opacity="0.55" fill="none"/>
+        <path d="M56,36 C66,30 80,24 88,28" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.45" fill="none"/>
+        <path d="M58,36 C68,32 78,30 84,34" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.40" fill="none"/>
+        <path d="M60,37 C70,36 80,36 86,38" stroke="#b8f0d8" stroke-width="0.4" stroke-opacity="0.50" fill="none"/>
+      </g>
+
+      <!-- ========== LOWER WING PAIR (slightly smaller, angled down) ========== -->
+      <g class="df-wing-lower">
+        <!-- Left lower wing -->
+        <path d="M44,42 C36,38 16,36 6,46 C8,54 22,52 36,46 C40,44 43,43 44,42 Z"
+              fill="url(#dfLoWingL)" stroke="#38c0a8" stroke-width="0.6" stroke-opacity="0.75"/>
+        <path d="M42,42 C30,40 16,42 8,48" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.45" fill="none"/>
+        <path d="M40,43 C28,43 16,46 10,52" stroke="#ffffff" stroke-width="0.35" stroke-opacity="0.40" fill="none"/>
+        <!-- Right lower wing -->
+        <path d="M52,42 C60,38 80,36 90,46 C88,54 74,52 60,46 C56,44 53,43 52,42 Z"
+              fill="url(#dfLoWingR)" stroke="#38c0a8" stroke-width="0.6" stroke-opacity="0.75"/>
+        <path d="M54,42 C66,40 80,42 88,48" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.45" fill="none"/>
+        <path d="M56,43 C68,43 80,46 86,52" stroke="#ffffff" stroke-width="0.35" stroke-opacity="0.40" fill="none"/>
+      </g>
+
+      <!-- ========== BODY ========== -->
+      <!-- Thorax (amber-green, chunky) -->
+      <ellipse cx="48" cy="38" rx="5.5" ry="7" fill="url(#dfThorax)"/>
+      <!-- Thorax green/gold highlight -->
+      <ellipse cx="48" cy="36" rx="3" ry="2.5" fill="#58e0a0" fill-opacity="0.55"/>
+
+      <!-- Abdomen segments (teal→deep blue iridescent) -->
+      <!-- Segment 1 -->
+      <rect x="44.5" y="44" width="7" height="6.5" rx="2.5" fill="url(#dfAbdomen)"/>
+      <line x1="44.5" y1="47" x2="51.5" y2="47" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.35"/>
+      <!-- Segment 2 -->
+      <rect x="44.5" y="49.5" width="7" height="6" rx="2" fill="url(#dfAbdomen)"/>
+      <line x1="44.5" y1="52.5" x2="51.5" y2="52.5" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.3"/>
+      <!-- Segment 3 -->
+      <rect x="45" y="54.5" width="6" height="5.5" rx="2" fill="url(#dfAbdomen)"/>
+      <line x1="45" y1="57" x2="51" y2="57" stroke="#ffffff" stroke-width="0.4" stroke-opacity="0.28"/>
+      <!-- Segment 4 (tapered) -->
+      <rect x="45.5" y="59" width="5" height="5" rx="2" fill="url(#dfAbdomen)"/>
+      <!-- Tail tip -->
+      <ellipse cx="48" cy="66" rx="2.5" ry="3" fill="#08106e"/>
+
+      <!-- ========== HEAD & AMBER COMPOUND EYES ========== -->
+      <!-- Head dome -->
+      <ellipse cx="48" cy="31" rx="5" ry="4.2" fill="#2a9050"/>
+      <!-- Left eye -->
+      <ellipse cx="43.5" cy="29.5" rx="4.5" ry="4" fill="url(#dfEye)"/>
+      <ellipse cx="42.5" cy="28.5" rx="1.5" ry="1.2" fill="#ffffff" fill-opacity="0.45"/>
+      <!-- Right eye -->
+      <ellipse cx="52.5" cy="29.5" rx="4.5" ry="4" fill="url(#dfEye)"/>
+      <ellipse cx="51.5" cy="28.5" rx="1.5" ry="1.2" fill="#ffffff" fill-opacity="0.45"/>
+    </svg>
+  </div>
+
+  <script>
+    const traits = {
+      I: {
+        title: "I — Hướng nội (Introverted)",
+        desc: "Nạp năng lượng trong không gian yên tĩnh, trân trọng những kết nối sâu sắc và chân thành."
+      },
+      S: {
+        title: "S — Giác quan (Observant / Sensing)",
+        desc: "Cảm nhận thế giới sống động qua ánh sáng, âm thanh, sắc màu và từng chi tiết hiện tại."
+      },
+      F: {
+        title: "F — Cảm xúc (Feeling)",
+        desc: "Luôn đặt sự thấu cảm, lòng tốt và giá trị cá nhân làm kim chỉ nam trong mọi lựa chọn."
+      },
+      P: {
+        title: "P — Linh hoạt (Prospecting / Perceiving)",
+        desc: "Yêu sự tự phát, dễ thích nghi và thích để mọi việc diễn ra tự nhiên thay vì gò ép."
+      },
+      T: {
+        title: "-T — Nhạy cảm & Cầu tiến (Turbulent)",
+        desc: "Giàu cảm xúc, tự vấn sâu sắc và luôn âm thầm trau dồi để ngày mai tốt hơn hôm nay."
+      }
+    };
+
+    function selectTrait(e, key, btn) {
+      e.stopPropagation();
+      document.querySelectorAll('.trait-pill').forEach(el => {
+        el.classList.remove('active');
+        el.classList.add('bg-[#f3f9fd]', 'text-[#163e52]');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('bg-[#f3f9fd]', 'text-[#163e52]');
+
+      const detail = document.getElementById('trait-detail');
+      const data = traits[key];
+      detail.innerHTML = `
+        <div class="font-bold text-[#d65b7d] mb-1 text-base sm:text-[17px]">${data.title}</div>
+        <div class="text-[15px] sm:text-base leading-relaxed">${data.desc}</div>
+      `;
+    }
+
+    // Sparkling pollen motes rising from lotus center when blooming!
+    const pollenLayer = document.getElementById('pollen-layer');
+    function spawnPollenBurst(node, count = 20) {
+      const stage = node.querySelector('.lotus-svg-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const originX = rect.left + rect.width * 0.5;
+      const originY = rect.top + rect.height * 0.54;
+      const colors = ['#fff8ad', '#fce068', '#ffd2e0', '#ffffff', '#f9ef96'];
+
+      for (let i = 0; i < count; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'pollen-spark';
+        const size = 4 + Math.random() * 5.5;
+        const color = colors[i % colors.length];
+        const startX = originX + (Math.random() - 0.5) * 90;
+        const startY = originY + (Math.random() - 0.5) * 34;
+        const dx = (Math.random() - 0.5) * 110;
+        const dy = -(95 + Math.random() * 110);
+        const dur = (1.4 + Math.random() * 1.1).toFixed(2);
+
+        spark.style.width = size + 'px';
+        spark.style.height = size + 'px';
+        spark.style.left = startX + 'px';
+        spark.style.top = startY + 'px';
+        spark.style.background = `radial-gradient(circle, #ffffff 0%, ${color} 55%, rgba(255,255,255,0) 100%)`;
+        spark.style.boxShadow = `0 0 8px 1px ${color}`;
+        spark.style.setProperty('--dx', dx + 'px');
+        spark.style.setProperty('--dy', dy + 'px');
+        spark.style.setProperty('--pdur', dur + 's');
+        spark.style.animationDelay = (Math.random() * 0.28).toFixed(2) + 's';
+
+        pollenLayer.appendChild(spark);
+        setTimeout(() => spark.remove(), (parseFloat(dur) + 0.4) * 1000);
+      }
+    }
+
+    // Custom Dragonfly Cursor Flight & Perching
+    const dragonfly = document.getElementById('dragonfly-cursor');
+    let targetX = -100, targetY = -100;
+    let currentX = -100, currentY = -100;
+    let lastAngle = -18;
+
+    window.addEventListener('mousemove', (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      dragonfly.style.opacity = '1';
+    });
+
+    document.addEventListener('mouseleave', () => {
+      dragonfly.style.opacity = '0';
+    });
+
+    (function animateDragonfly() {
+      const dx = targetX - currentX;
+      const dy = targetY - currentY;
+      currentX += dx * 0.28;
+      currentY += dy * 0.28;
+
+      if (Math.hypot(dx, dy) > 0.6) {
+        const tilt = Math.max(-28, Math.min(28, dx * 1.1));
+        lastAngle = lastAngle * 0.8 + tilt * 0.2;
+      } else {
+        lastAngle = lastAngle * 0.9 + (-10) * 0.1;
+      }
+
+      dragonfly.style.transform = `translate3d(${currentX - 48}px, ${currentY - 36}px, 0) rotate(${lastAngle.toFixed(1)}deg)`;
+      requestAnimationFrame(animateDragonfly);
+    })();
+
+    // Silky-smooth hover bloom + dragonfly perch + pollen sparkles
+    let allBloomed = false;
+    const nodes = document.querySelectorAll('.lotus-node');
+
+    nodes.forEach(node => {
+      let closeTimer = null;
+      let ambientPollenTimer = null;
+
+      node.addEventListener('mouseenter', () => {
+        clearTimeout(closeTimer);
+        dragonfly.classList.add('is-perched');
+        const wasBloomed = node.classList.contains('is-bloomed');
+        node.classList.add('is-bloomed');
+        node.setAttribute('aria-expanded', 'true');
+        if (!wasBloomed) {
+          spawnPollenBurst(node, 22);
+        } else {
+          spawnPollenBurst(node, 10);
+        }
+        clearInterval(ambientPollenTimer);
+        ambientPollenTimer = setInterval(() => {
+          if (node.classList.contains('is-bloomed')) {
+            spawnPollenBurst(node, 4);
+          }
+        }, 550);
+      });
+
+      node.addEventListener('mouseleave', () => {
+        dragonfly.classList.remove('is-perched');
+        clearInterval(ambientPollenTimer);
+        if (node.dataset.pinned === 'true' || allBloomed) return;
+        closeTimer = setTimeout(() => {
+          node.classList.remove('is-bloomed');
+          node.setAttribute('aria-expanded', 'false');
+        }, 180);
+      });
+
+      node.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        const isPinned = node.dataset.pinned === 'true';
+        if (isPinned) {
+          node.dataset.pinned = 'false';
+          node.classList.remove('is-bloomed');
+          node.setAttribute('aria-expanded', 'false');
+        } else {
+          node.dataset.pinned = 'true';
+          node.classList.add('is-bloomed');
+          node.setAttribute('aria-expanded', 'true');
+          spawnPollenBurst(node, 20);
+        }
+      });
+    });
+
+    function toggleAllBlooms() {
+      allBloomed = !allBloomed;
+      const btn = document.getElementById('toggle-all-btn');
+      nodes.forEach((node, idx) => {
+        node.dataset.pinned = allBloomed ? 'true' : 'false';
+        node.classList.toggle('is-bloomed', allBloomed);
+        node.setAttribute('aria-expanded', allBloomed ? 'true' : 'false');
+        if (allBloomed) {
+          setTimeout(() => spawnPollenBurst(node, 18), idx * 140);
+        }
+      });
+      btn.textContent = allBloomed ? '🌷 Thu về búp sen' : '🌸 Nở tất cả hoa';
+    }
+
+    // Spawn gently drifting small lotus flowers, buds AND green lotus leaves across pastel background
+    (function spawnDriftingElements() {
+      const container = document.getElementById('drifting-layer');
+      const items = [
+        { type: 'lotus', top: '10%', left: '5%', size: 50, dur: '24s', delay: '0s', op: '0.62' },
+        { type: 'leaf',  top: '15%', left: '8%', size: 54, dur: '26s', delay: '-2s', op: '0.52' },
+        { type: 'bud',   top: '23%', left: '78%', size: 42, dur: '25s', delay: '-7s', op: '0.56' },
+        { type: 'leaf',  top: '27%', left: '82%', size: 48, dur: '28s', delay: '-9s', op: '0.46' },
+        { type: 'lotus', top: '42%', left: '10%', size: 44, dur: '27s', delay: '-12s', op: '0.55' },
+        { type: 'leaf',  top: '48%', left: '15%', size: 52, dur: '24s', delay: '-14s', op: '0.44' },
+        { type: 'lotus', top: '58%', left: '82%', size: 54, dur: '29s', delay: '-4s', op: '0.58' },
+        { type: 'leaf',  top: '64%', left: '76%', size: 50, dur: '26s', delay: '-6s', op: '0.48' },
+        { type: 'bud',   top: '74%', left: '7%', size: 44, dur: '25s', delay: '-16s', op: '0.54' },
+        { type: 'leaf',  top: '80%', left: '12%', size: 56, dur: '27s', delay: '-18s', op: '0.46' },
+        { type: 'lotus', top: '86%', left: '68%', size: 42, dur: '23s', delay: '-10s', op: '0.52' },
+        { type: 'leaf',  top: '34%', left: '44%', size: 40, dur: '28s', delay: '-20s', op: '0.38' }
+      ];
+
+      items.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'drifting-item';
+        el.style.top = item.top;
+        el.style.left = item.left;
+        el.style.width = item.size + 'px';
+        el.style.height = item.size + 'px';
+        el.style.setProperty('--dur', item.dur);
+        el.style.setProperty('--delay', item.delay);
+        el.style.setProperty('--item-opacity', item.op);
+
+        if (item.type === 'lotus') {
+          el.innerHTML = `
+            <svg viewBox="0 0 64 56" fill="none" class="w-full h-full">
+              <path d="M32 45 C14 38 6 20 15 9 C24 17 29 29 32 45Z" fill="#f9a7bc"/>
+              <path d="M32 45 C50 38 58 20 49 9 C40 17 35 29 32 45Z" fill="#f9a7bc"/>
+              <path d="M32 45 C21 30 21 12 32 4 C43 12 43 30 32 45Z" fill="#fde3ea"/>
+              <circle cx="32" cy="30" r="3.5" fill="#f4e679"/>
+            </svg>`;
+        } else if (item.type === 'bud') {
+          el.innerHTML = `
+            <svg viewBox="0 0 56 56" fill="none" class="w-full h-full">
+              <path d="M28 45 Q29 51 31 55" stroke="#7eb451" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M28 45 C18 34 18 14 28 6 C38 14 38 34 28 45Z" fill="#f79bb4"/>
+              <path d="M28 45 C22 34 22 18 28 11 C34 18 34 34 28 45Z" fill="#fff1f4"/>
+            </svg>`;
+        } else {
+          /* Wavy-edged green lotus leaf (Image 2!) */
+          el.innerHTML = `
+            <svg viewBox="0 0 72 48" fill="none" class="w-full h-full">
+              <path d="M6 26 C14 14 28 15 38 20 C50 13 62 15 67 27 C61 38 45 40 34 35 C20 39 9 34 6 26 Z" fill="#9bc96d" fill-opacity="0.72"/>
+              <path d="M36 24 Q24 25 14 28 M36 24 Q49 23 58 27" stroke="#dff2c2" stroke-width="1" stroke-opacity="0.75" fill="none"/>
+            </svg>`;
+        }
+
+        container.appendChild(el);
+      });
+    })();
+  </script>
+</body>
+</html>

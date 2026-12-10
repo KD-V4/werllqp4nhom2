@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phạm Ngọc Châu | 12 Toán Tin – THPT Chuyên Bến Tre</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            skyhope: {
+              light: '#E0F2FE',
+              mid: '#38BDF8',
+              deep: '#0284C7',
+              navy: '#0F172A',
+              gold: '#FBBF24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sky-top: #E0F2FE;
+      --sky-mid: #38BDF8;
+      --sky-deep: #0284C7;
+      --navy: #0F172A;
+      --gold: #FBBF24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      color: var(--navy);
+      background: linear-gradient(180deg, #E0F2FE 0%, #BAE6FD 22%, #7DD3FC 48%, #38BDF8 74%, #0284C7 100%);
+      min-height: 100vh;
+    }
+
+    /* Hide native cursor only on fine-pointer desktop devices when custom cursor is active */
+    @media (pointer: fine) {
+      body.custom-cursor-enabled,
+      body.custom-cursor-enabled a,
+      body.custom-cursor-enabled button,
+      body.custom-cursor-enabled input,
+      body.custom-cursor-enabled textarea,
+      body.custom-cursor-enabled [role="button"] {
+        cursor: none !important;
+      }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 12px 36px -8px rgba(2, 132, 199, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .glass-card-hover:hover {
+      transform: translateY(-6px);
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 22px 48px -10px rgba(2, 132, 199, 0.25), 0 0 24px rgba(251, 191, 36, 0.28);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 8px 28px rgba(2, 132, 199, 0.14);
+    }
+
+    /* Sun halo */
+    .sun-halo {
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.42) 0%, rgba(253, 224, 71, 0.16) 42%, rgba(255, 255, 255, 0) 72%);
+      pointer-events: none;
+    }
+
+    /* Floating Cloud Drift */
+    @keyframes driftSlow {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(28px) translateY(-6px); }
+    }
+    @keyframes driftReverse {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(-24px) translateY(6px); }
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes wingFlapTop {
+      0%, 100% { transform: rotate(0deg) scaleY(1); }
+      50% { transform: rotate(-18deg) scaleY(0.76); }
+    }
+    @keyframes wingFlapBottom {
+      0%, 100% { transform: rotate(0deg) scaleY(1); }
+      50% { transform: rotate(14deg) scaleY(0.84); }
+    }
+
+    .cloud-drift-1 { animation: driftSlow 18s ease-in-out infinite; }
+    .cloud-drift-2 { animation: driftReverse 22s ease-in-out infinite; }
+    .float-badge { animation: floatGentle 5.5s ease-in-out infinite; }
+    .float-badge-delay-1 { animation: floatGentle 6.2s ease-in-out 0.8s infinite; }
+    .float-badge-delay-2 { animation: floatGentle 5.8s ease-in-out 1.6s infinite; }
+
+    .bird-wing-far {
+      transform-origin: 48px 42px;
+      animation: wingFlapTop 1.25s ease-in-out infinite;
+    }
+    .bird-wing-near {
+      transform-origin: 54px 46px;
+      animation: wingFlapBottom 1.25s ease-in-out infinite;
+    }
+
+    /* Scroll Reveal */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Feather Cursor */
+    #feather-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 38px;
+      height: 38px;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      will-change: transform;
+      filter: drop-shadow(0 4px 10px rgba(2, 132, 199, 0.28));
+      transition: opacity 0.25s ease;
+    }
+
+    #sparkle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* Scroll-driven Sky Bird */
+    #sky-bird-runner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 78px;
+      height: 78px;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 10px 18px rgba(2, 132, 199, 0.26));
+      transition: opacity 0.4s ease;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    @media print {
+      #floating-nav, #feather-cursor, #sparkle-canvas, #sky-bird-runner, .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-300/60 selection:text-slate-900">
+
+  <!-- Sparkle Particle Overlay Canvas -->
+  <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Custom Feather SVG Cursor (Desktop fine pointer only) -->
+  <div id="feather-cursor" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="featherGrad" x1="6" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="55%" stop-color="#FEF3C7" />
+          <stop offset="100%" stop-color="#FBBF24" />
+        </linearGradient>
+      </defs>
+      <!-- Tip aligned near top-left (6,6) for natural pointer feel -->
+      <path d="M7 7C14 8 28 13 37 25C41 30 41 36 37 39C33 42 26 40 20 34C12 26 8 15 7 7Z" fill="url(#featherGrad)" stroke="#F59E0B" stroke-width="1.2" stroke-linejoin="round"/>
+      <!-- Feather Quill -->
+      <path d="M7 7C15 16 26 28 40 41" stroke="#D97706" stroke-width="1.4" stroke-linecap="round"/>
+      <!-- Subtle feather barbs -->
+      <path d="M16 14L23 13M21 19L29 19M26 25L34 26M14 19L15 26M20 26L21 33" stroke="#FBBF24" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <!-- Parallax Sky & Cloud Background Layers -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <!-- Warm Sun Glow -->
+    <div class="sun-halo absolute -top-28 -right-28 w-[540px] h-[540px] rounded-full"></div>
+
+    <!-- Far Cloud Layer -->
+    <div class="parallax-layer absolute top-16 -left-16 opacity-65 cloud-drift-1" data-speed="0.12">
+      <svg width="420" height="160" viewBox="0 0 420 160" fill="none">
+        <path d="M60 130H355C385 130 405 112 405 88C405 66 387 49 364 49C358 49 352 50 347 52C336 25 309 8 278 8C242 8 212 31 203 63C194 58 184 55 173 55C143 55 119 77 116 105C110 102 103 101 96 101C75 101 58 114 60 130Z" fill="white" fill-opacity="0.65"/>
+      </svg>
+    </div>
+
+    <!-- Mid Cloud Layer Right -->
+    <div class="parallax-layer absolute top-[34%] -right-20 opacity-75 cloud-drift-2" data-speed="0.22">
+      <svg width="480" height="180" viewBox="0 0 480 180" fill="none">
+        <path d="M40 150H420C450 150 470 130 470 104C470 79 448 60 421 60C412 60 404 62 397 65C384 30 350 6 310 6C265 6 227 36 218 76C207 70 194 67 180 67C142 67 112 95 110 128C103 125 94 123 85 123C59 123 40 135 40 150Z" fill="white" fill-opacity="0.55"/>
+      </svg>
+    </div>
+
+    <!-- Near Cloud Layer Lower Left -->
+    <div class="parallax-layer absolute top-[68%] -left-10 opacity-70 cloud-drift-1" data-speed="0.32">
+      <svg width="390" height="150" viewBox="0 0 390 150" fill="none">
+        <path d="M30 125H345C368 125 384 110 384 89C384 70 368 55 347 55C340 55 334 57 328 59C318 32 291 14 259 14C223 14 193 38 186 70C177 65 166 63 155 63C126 63 102 84 100 110C93 108 86 106 78 106C54 106 33 114 30 125Z" fill="white" fill-opacity="0.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Scroll-Driven Gliding Swallow/Dove SVG -->
+  <div id="sky-bird-runner" aria-hidden="true">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="birdBodyGrad" x1="20" y1="30" x2="82" y2="65" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="70%" stop-color="#E0F2FE"/>
+          <stop offset="100%" stop-color="#FBBF24"/>
+        </linearGradient>
+      </defs>
+      <!-- Far Wing -->
+      <path class="bird-wing-far" d="M46 44C38 22 25 11 14 14C22 24 29 36 38 46Z" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+      <!-- Swallow Tail -->
+      <path d="M26 52L7 44L17 55L9 64L29 57Z" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.1" stroke-linejoin="round"/>
+      <!-- Sleek Body & Head -->
+      <path d="M25 53C37 44 55 41 72 45C78 46 83 49 87 51C83 54 78 56 71 57C56 60 39 59 25 53Z" fill="url(#birdBodyGrad)" stroke="#FFFFFF" stroke-width="1.5"/>
+      <!-- Golden Beak -->
+      <path d="M85 50L94 51.5L85 53.5Z" fill="#FBBF24"/>
+      <!-- Eye -->
+      <circle cx="76" cy="49.5" r="1.4" fill="#0F172A"/>
+      <!-- Near Wing -->
+      <path class="bird-wing-near" d="M56 49C50 25 36 10 21 9C28 24 36 39 46 51Z" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Floating Pill Navbar -->
+  <header id="floating-nav" class="fixed top-4 left-0 right-0 z-40 px-4">
+    <nav class="max-w-5xl mx-auto glass-pill rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <a href="#hero" class="flex items-center gap-2.5 font-bold text-slate-900 text-sm sm:text-base tracking-tight shrink-0">
+        <span class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="feather" class="w-4 h-4"></i>
+        </span>
+        <span>Ngọc Châu<span class="text-sky-600">.CBT</span></span>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-700">
+        <a href="#about" class="nav-link px-3 py-1.5 rounded-full hover:bg-sky-100/80 hover:text-sky-700 transition-colors">Giới thiệu</a>
+        <a href="#education" class="nav-link px-3 py-1.5 rounded-full hover:bg-sky-100/80 hover:text-sky-700 transition-colors">Học vấn</a>
+        <a href="#achievements" class="nav-link px-3 py-1.5 rounded-full hover:bg-sky-100/80 hover:text-sky-700 transition-colors">Thành tích</a>
+        <a href="#skills" class="nav-link px-3 py-1.5 rounded-full hover:bg-sky-100/80 hover:text-sky-700 transition-colors">Sở thích</a>
+        <a href="#contact" class="nav-link px-3 py-1.5 rounded-full hover:bg-sky-100/80 hover:text-sky-700 transition-colors">Liên hệ</a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="nav-cv-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-xs sm:text-sm shadow-sm transition-all">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          Xem CV
+        </button>
+        <button id="mobile-menu-toggle" type="button" aria-label="Mở menu điều hướng" class="md:hidden p-2 rounded-full hover:bg-sky-100 text-slate-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-5xl mx-auto mt-2 glass-card rounded-3xl p-4 flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+      <a href="#about" class="mobile-nav-link px-4 py-2 rounded-xl hover:bg-sky-100">Giới thiệu</a>
+      <a href="#education" class="mobile-nav-link px-4 py-2 rounded-xl hover:bg-sky-100">Học vấn</a>
+      <a href="#achievements" class="mobile-nav-link px-4 py-2 rounded-xl hover:bg-sky-100">Thành tích</a>
+      <a href="#skills" class="mobile-nav-link px-4 py-2 rounded-xl hover:bg-sky-100">Sở thích</a>
+      <a href="#contact" class="mobile-nav-link px-4 py-2 rounded-xl hover:bg-sky-100">Liên hệ</a>
+      <button id="mobile-cv-btn" type="button" class="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-900 font-semibold">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        Tải / Xem CV
+      </button>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- 1. HERO SECTION -->
+    <section id="hero" class="min-h-screen flex items-center pt-28 pb-16 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-pill text-xs sm:text-sm font-semibold text-sky-800">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            Bầu Trời Xanh Hy Vọng • Lớp 12 Toán Tin
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            Xin chào, mình là <br class="hidden sm:block" />
+            <span class="font-serif italic text-sky-700">Phạm Ngọc Châu</span>
+          </h1>
+
+          <p class="text-lg sm:text-xl font-semibold text-slate-800 flex items-center gap-2.5 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/75 border border-white text-sky-800 text-sm sm:text-base shadow-sm">
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-amber-500"></i>
+              Học sinh lớp 12 Toán Tin – THPT Chuyên Bến Tre
+            </span>
+          </p>
+
+          <blockquote class="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl border-l-4 border-amber-400 pl-4 italic">
+            “Giữ đôi chân vững vàng trên đất phù sa Xứ Dừa, và gửi khát vọng bay cao cùng bầu trời tri thức.”
+          </blockquote>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#about" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm sm:text-base shadow-lg shadow-amber-400/30 hover:-translate-y-0.5 transition-all">
+              Khám phá hành trình
+              <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+            </a>
+            <button id="hero-cv-btn" type="button" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full glass-pill hover:bg-white text-slate-900 font-bold text-sm sm:text-base hover:-translate-y-0.5 transition-all">
+              <i data-lucide="download" class="w-4 h-4 text-sky-600"></i>
+              Tải CV
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Centerpiece Illustration: Sunlit Bird Soaring Above Coconut Horizon -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-md aspect-square flex items-center justify-center">
+            <div class="absolute inset-6 rounded-full bg-gradient-to-tr from-amber-300/45 via-white/50 to-sky-200/40 blur-2xl"></div>
+            <div class="relative glass-card rounded-[2.5rem] p-6 sm:p-8 w-full h-full flex flex-col items-center justify-center overflow-hidden">
+              <svg viewBox="0 0 320 300" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Minh họa chú chim sải cánh đón nắng trên bầu trời Chuyên Bến Tre">
+                <!-- Golden Sun -->
+                <circle cx="225" cy="76" r="42" fill="#FDE68A" fill-opacity="0.75"/>
+                <circle cx="225" cy="76" r="28" fill="#FBBF24"/>
+                <!-- Soft Clouds -->
+                <path d="M26 210H185C200 210 212 199 212 185C212 172 201 162 187 162C183 162 179 163 175 165C169 147 151 135 130 135C106 135 86 151 82 172C76 169 69 168 62 168C43 168 27 182 26 210Z" fill="#FFFFFF" fill-opacity="0.9"/>
+                <path d="M135 245H292C304 245 314 236 314 224C314 213 305 204 293 204C289 204 285 205 282 207C276 192 261 182 243 182C223 182 206 196 202 214C197 212 191 210 185 210C165 210 148 225 135 245Z" fill="#FFFFFF" fill-opacity="0.82"/>
+                <!-- Main Soaring Dove/Swallow -->
+                <g transform="translate(55, 58)">
+                  <path d="M88 76C72 36 46 14 22 20C36 38 50 60 68 78Z" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="2"/>
+                  <path d="M52 94L12 76L34 99L18 118L58 103Z" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.8"/>
+                  <path d="M48 96C72 78 108 72 142 80C156 83 168 88 176 92C167 98 156 102 141 105C110 111 76 108 48 96Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8"/>
+                  <path d="M172 90L190 93L172 97Z" fill="#FBBF24"/>
+                  <circle cx="154" cy="89" r="2.8" fill="#0F172A"/>
+                  <path d="M108 86C96 38 66 10 34 8C48 38 66 66 88 90Z" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8"/>
+                </g>
+                <!-- Sparkle Stars -->
+                <path d="M62 66L65 74L73 77L65 80L62 88L59 80L51 77L59 74L62 66Z" fill="#FBBF24"/>
+                <path d="M262 142L264 147L269 149L264 151L262 156L260 151L255 149L260 147L262 142Z" fill="#FBBF24"/>
+              </svg>
+              <div class="mt-2 text-center">
+                <p class="text-xs font-semibold uppercase tracking-widest text-sky-700">THPT Chuyên Bến Tre</p>
+                <p class="text-sm font-medium text-slate-600 mt-0.5">Ước mơ vươn xa từ vùng đất Xứ Dừa</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT ME SECTION -->
+    <section id="about" class="py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="reveal-item glass-card rounded-[2rem] p-6 sm:p-10 lg:p-12">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <!-- Stylized Portrait Frame -->
+            <div class="md:col-span-4 flex flex-col items-center">
+              <div class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-gradient-to-br from-sky-200 via-white to-amber-100 p-2 shadow-xl border border-white">
+                <div class="w-full h-full rounded-2xl bg-gradient-to-b from-sky-100 to-sky-300/70 flex items-center justify-center overflow-hidden relative">
+                  <!-- Minimalist Female Student Portrait Illustration -->
+                  <svg viewBox="0 0 200 200" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Chân dung minh họa nữ sinh Phạm Ngọc Châu">
+                    <path d="M58 76C58 46 76 32 100 32C124 32 142 46 142 76V138C142 146 130 150 124 140V116H76V140C70 150 58 146 58 138V76Z" fill="#0F172A"/>
+                    <circle cx="100" cy="78" r="32" fill="#FDE68A"/>
+                    <path d="M68 72C72 48 88 38 102 38C118 38 131 48 132 72C123 58 113 54 100 56C88 57 77 62 68 72Z" fill="#0F172A"/>
+                    <circle cx="88" cy="80" r="2.8" fill="#0F172A"/>
+                    <circle cx="112" cy="80" r="2.8" fill="#0F172A"/>
+                    <circle cx="80" cy="88" r="4" fill="#FDA4AF" fill-opacity="0.55"/>
+                    <circle cx="120" cy="88" r="4" fill="#FDA4AF" fill-opacity="0.55"/>
+                    <path d="M92 93C96 97 104 97 108 93" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M40 192C44 148 68 128 100 128C132 128 156 148 160 192H40Z" fill="#FFFFFF"/>
+                    <path d="M82 128L100 148L118 128" fill="#E0F2FE"/>
+                    <path d="M93 145L100 154L107 145L103 162H97L93 145Z" fill="#FBBF24"/>
+                  </svg>
+                  <span class="absolute bottom-2.5 px-3 py-0.5 rounded-full bg-white/90 text-[11px] font-bold text-sky-800 shadow-sm">
+                    12 Toán Tin • CBT
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- About Narrative -->
+            <div class="md:col-span-8 space-y-5">
+              <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100/90 px-3 py-1 rounded-full">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                Về bản thân
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Mang công nghệ xanh về với Xứ Dừa
+              </h2>
+              <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                Mình là <strong class="text-slate-900">Phạm Ngọc Châu</strong>, học sinh lớp <strong class="text-sky-800">12 Toán Tin – Trường THPT Chuyên Bến Tre</strong>. Lớn lên tại vùng đất Xứ Dừa, mình yêu thích việc kết hợp tư duy logic của Toán – Tin với nghiên cứu khoa học ứng dụng để giải quyết những vấn đề môi trường và đời sống ngay tại quê hương.
+              </p>
+              <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+                Trong hành trình học tập dưới mái trường Chuyên, mình cùng nhóm bạn đã tự thử nghiệm và cải tiến thành công dự án <strong class="text-slate-900">EcoCraft – gốm không nung từ mụn dừa và bã cà phê</strong>, biến phụ phẩm nông nghiệp địa phương thành sản phẩm thủ công xanh thân thiện với môi trường.
+              </p>
+
+              <!-- Highlight Metrics -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                <div class="bg-white/80 rounded-2xl p-3 border border-white text-center shadow-sm">
+                  <div class="text-xl font-extrabold text-sky-700">12 Toán Tin</div>
+                  <div class="text-xs font-medium text-slate-600 mt-0.5">THPT Chuyên Bến Tre</div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-3 border border-white text-center shadow-sm">
+                  <div class="text-xl font-extrabold text-amber-500">Giải Nhất</div>
+                  <div class="text-xs font-medium text-slate-600 mt-0.5">STEM-UEH cấp Tỉnh</div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-3 border border-white text-center shadow-sm">
+                  <div class="text-xl font-extrabold text-sky-700">Giải Nhì</div>
+                  <div class="text-xs font-medium text-slate-600 mt-0.5">Cuộc thi Khởi nghiệp</div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-3 border border-white text-center shadow-sm">
+                  <div class="text-xl font-extrabold text-amber-500">EcoCraft</div>
+                  <div class="text-xs font-medium text-slate-600 mt-0.5">Vật liệu xanh Xứ Dừa</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PERSONAL INTERESTS -->
+    <section id="skills" class="py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <div class="max-w-5xl mx-auto relative z-10">
+        <div class="reveal-item text-center max-w-2xl mx-auto mb-12 space-y-3">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full glass-pill text-xs font-bold uppercase tracking-wider text-sky-800">
+            <i data-lucide="heart" class="w-3.5 h-3.5 text-amber-500"></i>
+            Sở thích &amp; Tính cách
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">
+            Những điều làm nên màu sắc riêng
+          </h2>
+          <p class="text-slate-700 text-sm sm:text-base">
+            Mình yêu thích khám phá thế giới, mở rộng góc nhìn và không ngừng học hỏi từ những trải nghiệm mới.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="reveal-item glass-card rounded-3xl p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="compass" class="w-5 h-5 text-sky-600"></i>
+                Sở thích cá nhân
+              </h3>
+              <span class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center shadow-sm">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="group rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-4 min-h-32 flex flex-col justify-between hover:-translate-y-1 hover:shadow-md transition-all">
+                <span class="w-10 h-10 rounded-xl bg-white text-sky-600 shadow-sm flex items-center justify-center"><i data-lucide="lightbulb" class="w-5 h-5"></i></span>
+                <span class="text-sm font-bold text-slate-800">Trải nghiệm điều mới</span>
+              </div>
+              <div class="group rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-4 min-h-32 flex flex-col justify-between hover:-translate-y-1 hover:shadow-md transition-all">
+                <span class="w-10 h-10 rounded-xl bg-white text-amber-600 shadow-sm flex items-center justify-center"><i data-lucide="plane" class="w-5 h-5"></i></span>
+                <span class="text-sm font-bold text-slate-800">Du lịch &amp; khám phá</span>
+              </div>
+              <div class="group rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-4 min-h-32 flex flex-col justify-between hover:-translate-y-1 hover:shadow-md transition-all">
+                <span class="w-10 h-10 rounded-xl bg-white text-violet-600 shadow-sm flex items-center justify-center"><i data-lucide="headphones" class="w-5 h-5"></i></span>
+                <span class="text-sm font-bold text-slate-800">Nghe nhạc</span>
+              </div>
+              <div class="group rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 to-white p-4 min-h-32 flex flex-col justify-between hover:-translate-y-1 hover:shadow-md transition-all">
+                <span class="w-10 h-10 rounded-xl bg-white text-rose-600 shadow-sm flex items-center justify-center"><i data-lucide="book-open" class="w-5 h-5"></i></span>
+                <span class="text-sm font-bold text-slate-800">Đọc sách</span>
+              </div>
+            </div>
+            <p class="text-slate-700 text-sm leading-relaxed">
+              Mình thích đặt bản thân vào những môi trường mới, gặp gỡ những con người khác nhau và khám phá những góc nhìn thú vị trong cuộc sống.
+            </p>
+          </div>
+
+          <div class="reveal-item glass-card rounded-3xl p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="smile" class="w-5 h-5 text-amber-500"></i>
+                Tính cách
+              </h3>
+              <span class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shadow-sm">
+                <i data-lucide="sun" class="w-5 h-5"></i>
+              </span>
+            </div>
+
+            <div class="rounded-2xl bg-gradient-to-br from-amber-50 via-white to-sky-50 border border-white p-5">
+              <div class="flex items-center justify-center gap-2 mb-4 text-amber-500">
+                <i data-lucide="sun-medium" class="w-8 h-8"></i>
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <i data-lucide="message-circle-heart" class="w-7 h-7 text-sky-500"></i>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2.5">
+                <span class="float-badge px-3.5 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs sm:text-sm font-semibold shadow-sm border border-amber-100">Vui vẻ, tích cực</span>
+                <span class="float-badge-delay-1 px-3.5 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs sm:text-sm font-semibold shadow-sm border border-sky-100">Hướng ngoại, hòa đồng</span>
+                <span class="float-badge-delay-2 px-3.5 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs sm:text-sm font-semibold shadow-sm border border-violet-100">Thân thiện, cởi mở</span>
+                <span class="float-badge px-3.5 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs sm:text-sm font-semibold shadow-sm border border-rose-100">Ham học hỏi</span>
+                <span class="float-badge-delay-1 px-3.5 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs sm:text-sm font-semibold shadow-sm border border-emerald-100">Thích nghi tốt</span>
+                <span class="float-badge-delay-2 px-3.5 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs sm:text-sm font-semibold shadow-sm border border-amber-100">Chủ động, nhiệt tình</span>
+              </div>
+            </div>
+            <p class="text-slate-700 text-sm leading-relaxed">
+              Mình là người cởi mở, thích kết nối và làm việc cùng mọi người. Mình luôn sẵn sàng đón nhận thử thách, lắng nghe những ý tưởng khác biệt và học hỏi qua từng trải nghiệm.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ACADEMIC & HONORS TIMELINE -->
+    <section id="education" class="py-20 px-4 sm:px-6 lg:px-8">
+      <div id="achievements" class="max-w-5xl mx-auto">
+        <div class="reveal-item text-center max-w-2xl mx-auto mb-10 space-y-3">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full glass-pill text-xs font-bold uppercase tracking-wider text-sky-800">
+            <i data-lucide="award" class="w-3.5 h-3.5 text-amber-500"></i>
+            Hành trình học tập &amp; Thành tích
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">
+            Những tầng mây đã chinh phục
+          </h2>
+          <p class="text-slate-700 text-sm sm:text-base">
+            Mỗi cột mốc là một bước sải cánh trưởng thành dưới mái trường THPT Chuyên Bến Tre.
+          </p>
+
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap justify-center gap-2 pt-3" role="tablist" aria-label="Lọc thành tích">
+            <button type="button" data-filter="all" class="timeline-filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-amber-400 text-slate-900 shadow-sm transition-all">Tất cả</button>
+            <button type="button" data-filter="academic" class="timeline-filter-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold glass-pill text-slate-700 hover:bg-white transition-all">Học thuật &amp; Giải thưởng</button>
+          </div>
+        </div>
+
+        <!-- Vertical Cloud Timeline -->
+        <div class="relative pl-6 sm:pl-10 space-y-6 before:content-[''] before:absolute before:left-2.5 sm:before:left-4 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-white before:via-amber-300 before:to-sky-200">
+
+          <article class="timeline-card reveal-item relative glass-card glass-card-hover rounded-3xl p-5 sm:p-6" data-category="academic">
+            <span class="absolute -left-[22px] sm:-left-[30px] top-7 w-5 h-5 rounded-full bg-amber-400 border-4 border-white shadow-md"></span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">2026 • STEM &amp; Sáng tạo</span>
+              <span class="text-xs font-semibold text-sky-700">Giải Nhất Cấp Tỉnh</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Giải Nhất cuộc thi STEM-UEH cấp tỉnh – Dự án EcoCraft</h3>
+            <p class="text-slate-700 text-sm sm:text-base mt-1.5">
+              Cùng nhóm học sinh Trường THPT Chuyên Bến Tre nghiên cứu gốm không nung từ mụn dừa và bã cà phê, tự tin thuyết trình trước hội đồng giám khảo và giành giải Nhất.
+            </p>
+          </article>
+
+          <article class="timeline-card reveal-item relative glass-card glass-card-hover rounded-3xl p-5 sm:p-6" data-category="cert">
+            <span class="absolute -left-[22px] sm:-left-[30px] top-7 w-5 h-5 rounded-full bg-sky-500 border-4 border-white shadow-md"></span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="px-3 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">2025 – 2026 • Khởi nghiệp</span>
+              <span class="text-xs font-semibold text-amber-600">Giải Nhì</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Chung kết Học sinh với Ý tưởng Khởi nghiệp cấp tỉnh</h3>
+            <p class="text-slate-700 text-sm sm:text-base mt-1.5">
+              Đạt Giải Nhì cuộc thi Học sinh với Ý tưởng Khởi nghiệp cấp tỉnh với mô hình vật liệu composite xanh EcoCraft.
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CONTACT & FOOTER -->
+    <footer id="contact" class="pt-20 pb-12 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto space-y-10">
+        <div class="reveal-item glass-card rounded-[2rem] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              Kết nối cùng mình
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              Cùng trò chuyện về ý tưởng mới nhé!
+            </h2>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+              Mình luôn sẵn sàng kết nối với thầy cô, bạn bè, các anh chị cựu học sinh Chuyên Bến Tre hoặc những dự án công nghệ cộng đồng đầy cảm hứng.
+            </p>
+
+            <!-- Social Links -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="mailto:ngocchau.cbt@example.com" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-amber-400 text-slate-800 text-xs font-bold shadow-sm transition-colors">
+                <i data-lucide="mail" class="w-4 h-4"></i> Email
+              </a>
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-sky-600 hover:text-white text-slate-800 text-xs font-bold shadow-sm transition-colors">
+                <i data-lucide="facebook" class="w-4 h-4"></i> Facebook
+              </a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-sky-700 hover:text-white text-slate-800 text-xs font-bold shadow-sm transition-colors">
+                <i data-lucide="linkedin" class="w-4 h-4"></i> LinkedIn
+              </a>
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 hover:bg-slate-900 hover:text-white text-slate-800 text-xs font-bold shadow-sm transition-colors">
+                <i data-lucide="github" class="w-4 h-4"></i> GitHub
+              </a>
+            </div>
+          </div>
+
+          <!-- Quick Contact Form -->
+          <form id="contact-form" class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sender-name" class="block text-xs font-bold text-slate-700 mb-1.5">Họ và tên</label>
+                <input id="sender-name" type="text" required placeholder="VD: Trần Gia Hân" class="w-full px-4 py-2.5 rounded-2xl bg-white/90 border border-sky-100 focus:border-sky-500 focus:outline-none text-sm text-slate-900" />
+              </div>
+              <div>
+                <label for="sender-email" class="block text-xs font-bold text-slate-700 mb-1.5">Email liên hệ</label>
+                <input id="sender-email" type="email" required placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-2xl bg-white/90 border border-sky-100 focus:border-sky-500 focus:outline-none text-sm text-slate-900" />
+              </div>
+            </div>
+            <div>
+              <label for="sender-message" class="block text-xs font-bold text-slate-700 mb-1.5">Lời nhắn</label>
+              <textarea id="sender-message" rows="3" required placeholder="Chia sẻ câu chuyện hoặc lời mời hợp tác của bạn..." class="w-full px-4 py-2.5 rounded-2xl bg-white/90 border border-sky-100 focus:border-sky-500 focus:outline-none text-sm text-slate-900"></textarea>
+            </div>
+            <div class="flex items-center justify-between gap-4 flex-wrap">
+              <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm shadow-md transition-all">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                Gửi lời nhắn
+              </button>
+              <span id="form-feedback" class="text-xs font-semibold text-emerald-700 hidden"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="text-center text-white/95 text-xs sm:text-sm font-medium pb-4">
+          © 2026 Phạm Ngọc Châu • Lớp 12 Toán Tin – Trường THPT Chuyên Bến Tre • “Bầu trời xanh hy vọng”
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- PROJECT DETAIL MODAL -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="glass-card rounded-[2rem] max-w-xl w-full p-6 sm:p-8 relative shadow-2xl">
+      <button id="close-project-modal" type="button" aria-label="Đóng cửa sổ" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <span id="modal-badge" class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-bold mb-3"></span>
+      <h3 id="modal-title" class="text-2xl font-extrabold text-slate-900 pr-8"></h3>
+      <p id="modal-role" class="text-sm font-semibold text-sky-700 mt-1"></p>
+      <p id="modal-desc" class="text-slate-700 text-sm sm:text-base leading-relaxed mt-4"></p>
+      <div class="mt-5 p-4 rounded-2xl bg-white/75 border border-white">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Kết quả nổi bật</p>
+        <p id="modal-impact" class="text-sm font-semibold text-slate-900"></p>
+      </div>
+      <div id="modal-tags" class="flex flex-wrap gap-2 mt-4"></div>
+    </div>
+  </div>
+
+  <!-- CV PREVIEW & DOWNLOAD MODAL -->
+  <div id="cv-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">
+    <div class="glass-card rounded-[2rem] max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+      <button id="close-cv-modal" type="button" aria-label="Đóng CV" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sky-200 pb-4 pr-10">
+        <div>
+          <h3 id="cv-modal-title" class="text-2xl font-extrabold text-slate-900">Hồ sơ Năng lực (CV)</h3>
+          <p class="text-sm font-semibold text-sky-700">Phạm Ngọc Châu • Lớp 12 Toán Tin – THPT Chuyên Bến Tre</p>
+        </div>
+        <button id="download-cv-file-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm shadow">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Tải bản CV (.txt)
+        </button>
+      </div>
+      <div class="mt-5 space-y-4 text-sm text-slate-700">
+        <div>
+          <h4 class="font-bold text-slate-900 uppercase text-xs tracking-wider mb-1">Học vấn</h4>
+          <p>Trường THPT Chuyên Bến Tre • Lớp 12 Toán Tin (Khóa 2023 – 2026)</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 uppercase text-xs tracking-wider mb-1">Thành tích tiêu biểu</h4>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Giải Nhất cuộc thi STEM-UEH cấp tỉnh với dự án EcoCraft</li>
+            <li>Giải Nhì cuộc thi Học sinh với Ý tưởng Khởi nghiệp cấp tỉnh</li>
+            <li>Thành viên tích cực các hoạt động STEM &amp; học thuật lớp 12 Toán Tin</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 uppercase text-xs tracking-wider mb-1">Dự án &amp; Hoạt động</h4>
+          <ul class="list-disc list-inside space-y-1">
+            <li>EcoCraft – Gốm không nung từ mụn dừa và bã cà phê (nhóm học sinh Chuyên Bến Tre)</li>
+            <li>CLB Truyền thông &amp; CLB Thuật toán Trường THPT Chuyên Bến Tre</li>
+            <li>Chiến dịch Mùa Hè Xanh Xứ Dừa</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-5 py-3 rounded-full bg-slate-900 text-white text-sm font-semibold shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    (function () {
+      // Initialize Lucide icons
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      // 1. Mobile Menu Toggle
+      const mobileToggle = document.getElementById('mobile-menu-toggle');
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileToggle && mobileMenu) {
+        mobileToggle.addEventListener('click', () => {
+          mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+      }
+
+      // 2. Scroll Reveal (IntersectionObserver)
+      const revealEls = document.querySelectorAll('.reveal-item');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 3. Timeline Filter
+      const filterBtns = document.querySelectorAll('.timeline-filter-btn');
+      const timelineCards = document.querySelectorAll('.timeline-card');
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          filterBtns.forEach((b) => {
+            b.classList.remove('bg-amber-400', 'text-slate-900');
+            b.classList.add('glass-pill', 'text-slate-700');
+          });
+          btn.classList.add('bg-amber-400', 'text-slate-900');
+          btn.classList.remove('glass-pill', 'text-slate-700');
+
+          timelineCards.forEach((card) => {
+            const match = filter === 'all' || card.dataset.category === filter;
+            card.style.display = match ? 'block' : 'none';
+          });
+        });
+      });
+
+      // 4. Project Detail Modal
+      const projectData = {
+        coconutcare: {
+          badge: 'STEM & Khởi nghiệp Xanh',
+          title: 'EcoCraft – Gốm không nung từ mụn dừa & bã cà phê',
+          role: 'Đồng tác giả (cùng Nguyễn Gia Khang, Nguyễn Ngọc An Thư, Nguyễn Hữu Đức, Nguyễn Tấn Hưng)',
+          desc: 'Xuất phát từ nguồn mụn dừa dồi dào tại Bến Tre và bã cà phê, nhóm thu gom, làm sạch, phơi khô, xay mịn và thử nghiệm hàng chục mẻ mỗi ngày để tìm tỷ lệ chất kết dính tạo mạng tinh thể. Sản phẩm không cần nung nhưng vẫn đạt độ cứng chắc và hoàn thiện ~10 sản phẩm trong 30–45 phút.',
+          impact: 'Giành Giải Nhất cuộc thi STEM-UEH cấp tỉnh (hướng dẫn bởi thầy Phạm Xuân Phú) và lọt Giải Nhì cuộc thi Học sinh với Ý tưởng Khởi nghiệp.',
+          tags: ['Vật liệu xanh', 'Kinh tế tuần hoàn', 'Mụn dừa Bến Tre', 'STEM-UEH']
+        },
+        cbtmedia: {
+          badge: 'Câu lạc bộ',
+          title: 'CLB Truyền thông Chuyên Bến Tre (CBT Media)',
+          role: 'Trưởng ban Kỹ thuật & Thiết kế • 2024 – Nay',
+          desc: 'Điều phối đội ngũ 12 thành viên thiết kế ấn phẩm, dựng video recap và xây dựng trang thông tin sự kiện cho các hoạt động học đường tại THPT Chuyên Bến Tre.',
+          impact: 'Thực hiện thành công 8 chiến dịch truyền thông toàn trường với hơn 15.000 lượt tiếp cận tự nhiên mỗi sự kiện.',
+          tags: ['Figma', 'Premiere Pro', 'UI/UX', 'Làm việc nhóm']
+        },
+        muahexanh: {
+          badge: 'Thiện nguyện',
+          title: 'Chiến dịch “Mùa Hè Xanh Xứ Dừa”',
+          role: 'Điều phối viên tình nguyện • Hè 2025',
+          desc: 'Lên kế hoạch hậu cần, vận động nguồn cây giống và kết nối 45 bạn học sinh Chuyên Bến Tre tham gia trồng cây chắn sóng ven sông và phổ cập kỹ năng tin học an toàn cho học sinh tiểu học.',
+          impact: 'Trồng mới 500 cây bần bảo vệ bờ sông và trao tặng 30 bộ sách giáo khoa trước thềm năm học mới.',
+          tags: ['Lãnh đạo cộng đồng', 'Bảo vệ môi trường', 'Giáo dục']
+        },
+        algo: {
+          badge: 'Đội tuyển & Học thuật',
+          title: 'CLB Thuật toán & Mentor Đội tuyển Tin học',
+          role: 'Thành viên nòng cốt • THPT Chuyên Bến Tre',
+          desc: 'Tổ chức các buổi sinh hoạt giải đề hàng tuần, biên soạn chuyên đề Quy hoạch động, Đồ thị và Cây phân đoạn giúp các bạn khối 10 làm quen với lập trình thi đấu.',
+          impact: '12/18 bạn học sinh được hướng dẫn đạt giải cao tại kỳ thi Olympic 30/4 và HSG cấp Tỉnh.',
+          tags: ['C++', 'Algorithms', 'Competitive Programming', 'Mentoring']
+        }
+      };
+
+      const projectModal = document.getElementById('project-modal');
+      const closeProjectModal = document.getElementById('close-project-modal');
+      document.querySelectorAll('.open-project-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = projectData[btn.dataset.projectId];
+          if (!item || !projectModal) return;
+          document.getElementById('modal-badge').textContent = item.badge;
+          document.getElementById('modal-title').textContent = item.title;
+          document.getElementById('modal-role').textContent = item.role;
+          document.getElementById('modal-desc').textContent = item.desc;
+          document.getElementById('modal-impact').textContent = item.impact;
+          const tagsEl = document.getElementById('modal-tags');
+          tagsEl.innerHTML = item.tags.map((t) => `<span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold">${t}</span>`).join('');
+          projectModal.classList.remove('hidden');
+          projectModal.classList.add('flex');
+        });
+      });
+
+      function hideProjectModal() {
+        if (!projectModal) return;
+        projectModal.classList.add('hidden');
+        projectModal.classList.remove('flex');
+      }
+      if (closeProjectModal) closeProjectModal.addEventListener('click', hideProjectModal);
+      if (projectModal) {
+        projectModal.addEventListener('click', (e) => {
+          if (e.target === projectModal) hideProjectModal();
+        });
+      }
+
+      // 5. CV Modal & Download
+      const cvModal = document.getElementById('cv-modal');
+      const openCvBtns = [
+        document.getElementById('nav-cv-btn'),
+        document.getElementById('mobile-cv-btn'),
+        document.getElementById('hero-cv-btn')
+      ];
+      openCvBtns.forEach((btn) => {
+        if (btn) {
+          btn.addEventListener('click', () => {
+            if (mobileMenu) mobileMenu.classList.add('hidden');
+            cvModal.classList.remove('hidden');
+            cvModal.classList.add('flex');
+          });
+        }
+      });
+      const closeCvModal = document.getElementById('close-cv-modal');
+      if (closeCvModal) {
+        closeCvModal.addEventListener('click', () => {
+          cvModal.classList.add('hidden');
+          cvModal.classList.remove('flex');
+        });
+      }
+      if (cvModal) {
+        cvModal.addEventListener('click', (e) => {
+          if (e.target === cvModal) {
+            cvModal.classList.add('hidden');
+            cvModal.classList.remove('flex');
+          }
+        });
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        if (!toast || !toastText) return;
+        toastText.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3200);
+      }
+
+      const downloadCvBtn = document.getElementById('download-cv-file-btn');
+      if (downloadCvBtn) {
+        downloadCvBtn.addEventListener('click', () => {
+          const cvContent = [
+            'HO SO NANG LUC (CV) - PHAM NGOC CHAU',
+            'Hoc sinh lop 12 Toan Tin - Truong THPT Chuyen Ben Tre',
+            '------------------------------------------------------------',
+            '',
+            'THANH TICH NOI BAT:',
+            '- Giai Nhat cuoc thi STEM-UEH cap tinh (Du an EcoCraft)',
+            '- Giai Nhi cuoc thi Hoc sinh voi Y tuong Khoi nghiep cap tinh',
+            '',
+            'Lien he: ngocchau.cbt@example.com'
+          ].join('\n');
+          const blob = new Blob([cvContent], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'CV_PhamNgocChau_12ToanTin_ChuyenBenTre.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Đã tải xuống bản CV của Phạm Ngọc Châu!');
+        });
+      }
+
+      // 6. Contact Form Submission
+      const contactForm = document.getElementById('contact-form');
+      if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('sender-name').value.trim();
+          const feedback = document.getElementById('form-feedback');
+          if (feedback) {
+            feedback.textContent = `Cảm ơn ${name || 'bạn'}! Lời nhắn đã được gửi thành công.`;
+            feedback.classList.remove('hidden');
+          }
+          showToast('Lời nhắn của bạn đã được gửi!');
+          contactForm.reset();
+        });
+      }
+
+      // 7. Parallax Clouds & Scroll-Driven Bird Trajectory (60fps rAF)
+      const parallaxLayers = document.querySelectorAll('.parallax-layer');
+      const birdEl = document.getElementById('sky-bird-runner');
+      let latestScrollY = window.scrollY || 0;
+      let currentBirdX = 0;
+      let currentBirdY = 0;
+      let currentBirdAngle = -12;
+
+      window.addEventListener('scroll', () => {
+        latestScrollY = window.scrollY || 0;
+      }, { passive: true });
+
+      function updateSkyMotion() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, latestScrollY / maxScroll));
+
+        // Parallax clouds
+        parallaxLayers.forEach((layer) => {
+          const speed = parseFloat(layer.dataset.speed || '0.2');
+          layer.style.transform = `translate3d(0, ${-latestScrollY * speed}px, 0)`;
+        });
+
+        // Curved soaring flight path from lower-left to upper-right sky
+        if (birdEl) {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const targetX = w * (0.08 + progress * 0.78) + Math.sin(progress * Math.PI * 3) * (w * 0.06);
+          const targetY = h * (0.76 - progress * 0.62) - Math.sin(progress * Math.PI * 2) * 38;
+
+          const dx = targetX - currentBirdX;
+          const dy = targetY - currentBirdY;
+          currentBirdX += dx * 0.08;
+          currentBirdY += dy * 0.08;
+
+          const targetAngle = Math.max(-28, Math.min(22, Math.atan2(dy, Math.max(8, Math.abs(dx))) * (180 / Math.PI) - 10));
+          currentBirdAngle += (targetAngle - currentBirdAngle) * 0.1;
+
+          birdEl.style.opacity = latestScrollY > 60 ? '1' : '0';
+          birdEl.style.transform = `translate3d(${currentBirdX}px, ${currentBirdY}px, 0) rotate(${currentBirdAngle}deg)`;
+        }
+
+        requestAnimationFrame(updateSkyMotion);
+      }
+      requestAnimationFrame(updateSkyMotion);
+
+      // 8. Custom Feather Cursor + Sparkles (Desktop fine pointer only)
+      const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches && !('ontouchstart' in window);
+      const featherEl = document.getElementById('feather-cursor');
+      const canvas = document.getElementById('sparkle-canvas');
+
+      if (isFinePointer && featherEl && canvas) {
+        document.body.classList.add('custom-cursor-enabled');
+        const ctx = canvas.getContext('2d');
+        let cw = (canvas.width = window.innerWidth);
+        let ch = (canvas.height = window.innerHeight);
+
+        window.addEventListener('resize', () => {
+          cw = canvas.width = window.innerWidth;
+          ch = canvas.height = window.innerHeight;
+        });
+
+        let mouseX = cw / 2;
+        let mouseY = ch / 2;
+        let curX = mouseX;
+        let curY = mouseY;
+        let lastX = mouseX;
+        let lastY = mouseY;
+        let tilt = 0;
+        const particles = [];
+
+        function spawnSparkles(x, y, count, burst) {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = burst ? (1.2 + Math.random() * 2.8) : (0.3 + Math.random() * 1.1);
+            particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed + 0.35,
+              size: 1.8 + Math.random() * 2.8,
+              alpha: 1,
+              decay: 0.018 + Math.random() * 0.018,
+              gold: Math.random() > 0.35
+            });
+          }
+          if (particles.length > 90) {
+            particles.splice(0, particles.length - 90);
+          }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          featherEl.style.opacity = '1';
+          const speed = Math.hypot(mouseX - lastX, mouseY - lastY);
+          if (speed > 14) {
+            spawnSparkles(mouseX + 6, mouseY + 6, 2, false);
+          }
+          lastX = mouseX;
+          lastY = mouseY;
+        });
+
+        window.addEventListener('mousedown', (e) => {
+          spawnSparkles(e.clientX + 4, e.clientY + 4, 10, true);
+        });
+
+        document.addEventListener('mouseleave', () => {
+          featherEl.style.opacity = '0';
+        });
+
+        function renderCursorAndSparkles() {
+          const dx = mouseX - curX;
+          const dy = mouseY - curY;
+          curX += dx * 0.22;
+          curY += dy * 0.22;
+
+          const targetTilt = Math.max(-28, Math.min(28, dx * 0.85));
+          tilt += (targetTilt - tilt) * 0.18;
+          featherEl.style.transform = `translate3d(${curX - 6}px, ${curY - 6}px, 0) rotate(${tilt}deg)`;
+
+          ctx.clearRect(0, 0, cw, ch);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.02;
+            p.alpha -= p.decay;
+            if (p.alpha <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.gold ? '#FBBF24' : '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          requestAnimationFrame(renderCursorAndSparkles);
+        }
+        requestAnimationFrame(renderCursorAndSparkles);
+      }
+    })();
+  </script>
+</body>
+</html>

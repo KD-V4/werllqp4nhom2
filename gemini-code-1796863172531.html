@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhóm 2 | Long Lân Quy Phụng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs,
+            doc,
+            updateDoc,
+            deleteDoc,
+            setDoc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDFenOCjdPbvvYj2PuqfkrxSyIoDBAOLQg",
+            authDomain: "nhom2-b9c39.firebaseapp.com",
+            projectId: "nhom2-b9c39",
+            storageBucket: "nhom2-b9c39.firebasestorage.app",
+            messagingSenderId: "41599606156",
+            appId: "1:41599606156:web:98fb320ea8a1f7bd874aa9",
+            measurementId: "G-XRHG5B7QSW"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        Object.assign(window, {
+            db,
+            collection,
+            addDoc,
+            getDocs,
+            doc,
+            updateDoc,
+            deleteDoc,
+            setDoc,
+            getDoc
+        });
+
+        window.dispatchEvent(new Event("firebaseReady"));
+    </script>
+
+    <style>
+        body {
+            font-family: "Times New Roman", Times, Georgia, serif;
+            background-color: #FAF6EE;
+            color: #1A1A1A;
+        }
+
+        .member-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #FFFDF9;
+            border: 2px solid #E5D5C0;
+            border-radius: 14px;
+            padding: 28px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(200, 62, 43, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 18px rgba(42, 123, 114, 0.2);
+            border-color: #2A7B72;
+        }
+
+        .avatar {
+            width: 140px;
+            height: 160px;
+            border-radius: 10px;
+            object-fit: cover;
+            background-color: #F3ECE0;
+            border: 3px solid #C83E2B;
+            outline: 2px solid #D4A237;
+            outline-offset: -5px;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover .avatar {
+            transform: scale(1.03);
+        }
+
+        .group-photo {
+            width: 100%;
+            max-height: 450px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 4px solid #C83E2B;
+            outline: 3px solid #D4A237;
+            outline-offset: -8px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #8C2318;
+            margin-bottom: 4px;
+        }
+
+        .role {
+            font-size: 13px;
+            color: #2A7B72;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-backdrop {
+            background-color: rgba(26, 26, 26, 0.65);
+            backdrop-filter: blur(4px);
+        }
+
+        .editor-box {
+            min-height: 160px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .editor-box[data-placeholder]:empty:before {
+            content: attr(data-placeholder);
+            color: #9CA3AF;
+            font-style: italic;
+            pointer-events: none;
+        }
+
+        .editor-box img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 8px 0;
+            border: 1px solid #E5D5C0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 960px) {
+            .member-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 560px) {
+            .member-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-[#C83E2B] text-[#FFFDF9] shadow-md border-b-4 border-[#D4A237] sticky top-0 z-40">
+        <div class="container mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('about')">
+                <img src="logo.png"
+                     alt="Logo Nhóm"
+                     class="w-11 h-11 rounded-full object-cover border-2 border-[#D4A237] bg-[#FFFDF9] shadow-md"
+                     onerror="this.onerror=null; this.src='https://cdn.phototourl.com/member/2026-10-31-0f9b8774-ae88-4d65-b077-c8def9b9db1c.png'">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide">NHÓM 2 - LỚP 12TT</h1>
+                </div>
+            </div>
+
+            <nav class="space-x-1 sm:space-x-2">
+                <button onclick="switchTab('about')" id="btn-about" class="px-3 py-2 rounded-lg bg-[#8C2318] text-[#E8BA5A] font-bold border border-[#D4A237] transition text-sm sm:text-base">Trang Chủ</button>
+                <button onclick="switchTab('members')" id="btn-members" class="px-3 py-2 rounded-lg hover:bg-[#8C2318] hover:text-[#E8BA5A] font-medium transition text-sm sm:text-base">Thành Viên</button>
+                <button onclick="switchTab('assignments')" id="btn-assignments" class="px-3 py-2 rounded-lg hover:bg-[#8C2318] hover:text-[#E8BA5A] font-medium transition text-sm sm:text-base">Bài Tập</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 flex-grow">
+
+        <section id="tab-about" class="space-y-8 max-w-4xl mx-auto">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-[#8C2318] tracking-wider">VỀ CHÚNG MÌNH</h2>
+                <div class="w-24 h-1 bg-[#D4A237] mx-auto my-2 rounded"></div>
+                <p class="text-[#554A3E] mt-1 italic">Nơi lưu giữ hành trình học tập môn Tin học 12 của nhóm.</p>
+            </div>
+
+            <div class="bg-[#FFFDF9] p-6 rounded-xl shadow-md border-2 border-[#E5D5C0] text-center relative">
+                <div class="flex justify-end mb-2">
+                    <button onclick="promptGroupPhotoPassword()" class="px-3 py-1 bg-[#F3ECE0] text-[#8C2318] font-semibold text-xs rounded-lg border border-[#D4A237] hover:bg-[#E5D5C0] transition">✏️ Thay đổi ảnh nhóm</button>
+                </div>
+                <img id="group-photo-img" src="nhom.jpg" alt="Ảnh chung của nhóm" class="group-photo mx-auto" onerror="this.onerror=null; this.src='https://placehold.co/800x400/F3ECE0/2A7B72?text=Ch%C3%A8n+%E1%BA%A2nh+Chung+C%E1%BB%A7a+Nh%C3%B3m+V%C3%A0o+%C4%90%C3%A2y+(nhom.jpg)'">
+                <p class="text-sm text-[#554A3E] mt-3 italic">"HỌC, HỌC NỮA, HỌC MÃI"</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-[#FFFDF9] p-6 rounded-xl shadow-md border-2 border-[#E5D5C0]">
+                    <h3 class="text-xl font-bold text-[#8C2318] mb-3">🎯 Mục Đích Thành Lập</h3>
+                    <ul class="space-y-2 text-[#554A3E] text-sm leading-relaxed list-disc list-inside">
+                        <li>Tạo không gian chung để lưu trữ và quản lý tài liệu học tập của nhóm.</li>
+                        <li>Giúp mọi người dễ dàng tra cứu bài tập và tiến độ của nhóm.</li>
+                        <li>Xây dựng một không gian sáng tạo mang dấu ấn riêng.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-[#FFFDF9] p-6 rounded-xl shadow-md border-2 border-[#E5D5C0]">
+                    <h3 class="text-xl font-bold text-[#2A7B72] mb-3">💡 Hướng Dẫn Sử Dụng</h3>
+                    <ul class="space-y-2 text-[#554A3E] text-sm leading-relaxed list-disc list-inside">
+                        <li><strong>Tab Giới Thiệu:</strong> Xem thông tin chung và cập nhật ảnh đại diện nhóm.</li>
+                        <li><strong>Tab Thành Viên:</strong> Nhấp vào thẻ để mở trang giới thiệu riêng toàn màn hình.</li>
+                        <li><strong>Tab Bài Tập:</strong> Xem bài tập, nộp, chỉnh sửa.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-members" class="hidden space-y-8 max-w-[1150px] mx-auto">
+            <div id="member-list-view" class="space-y-8">
+                <div class="flex justify-between items-center border-b border-[#E5D5C0] pb-4">
+                    <button onclick="switchTab('about')" class="flex items-center space-x-2 px-3 py-1.5 bg-[#F3ECE0] text-[#8C2318] rounded-lg hover:bg-[#E5D5C0] transition text-sm font-semibold border border-[#D4A237]">
+                        <span>⬅ Quay về Trang Chủ</span>
+                    </button>
+                    <span class="text-xs text-[#554A3E] italic">Nhấp vào thẻ để mở trang giới thiệu riêng</span>
+                </div>
+
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-[#8C2318] tracking-wider">THÀNH VIÊN NHÓM</h2>
+                    <div class="w-24 h-1 bg-[#D4A237] mx-auto my-2 rounded"></div>
+                    <p class="text-[#554A3E] mt-1 italic">Danh sách các thành viên thực hiện dự án.</p>
+                </div>
+
+                <div class="member-grid">
+                    <div class="card" onclick="openMemberPage('duyen')">
+                        <img id="card-avatar-duyen" src="duyen.jpg" alt="Võ Thị Kim Duyên" class="avatar" onerror="this.onerror=null; this.src='https://placehold.co/140x160/F3ECE0/2A7B72?text=Kim+Duy%C3%AAn'">
+                        <h3 class="name">Võ Thị Kim Duyên</h3>
+                        <p class="role">Thành viên</p>
+                        <p id="card-bio-duyen" class="bio">Number 03</p>
+                    </div>
+
+                    <div class="card" onclick="openMemberPage('truc')">
+                        <img id="card-avatar-truc" src="truc.jpg" alt="Lê Thanh Trúc" class="avatar" onerror="this.onerror=null; this.src='https://placehold.co/140x160/F3ECE0/2A7B72?text=Thanh+Tr%C3%BAc'">
+                        <h3 class="name">Lê Thanh Trúc</h3>
+                        <p class="role">Nhóm trưởng</p>
+                        <p id="card-bio-truc" class="bio">Number 16</p>
+                    </div>
+
+                    <div class="card" onclick="openMemberPage('chau')">
+                        <img id="card-avatar-chau" src="chau.jpg" alt="Phạm Ngọc Châu" class="avatar" onerror="this.onerror=null; this.src='https://placehold.co/140x160/F3ECE0/2A7B72?text=Ng%E1%BB%8Dc+Ch%C3%A2u'">
+                        <h3 class="name">Phạm Ngọc Châu</h3>
+                        <p class="role">Nhóm trưởng</p>
+                        <p id="card-bio-chau" class="bio">Number 02</p>
+                    </div>
+
+                    <div class="card" onclick="openMemberPage('ty')">
+                        <img id="card-avatar-ty" src="ty.jpg" alt="Đoàn Xuân Tỷ" class="avatar" onerror="this.onerror=null; this.src='https://placehold.co/140x160/F3ECE0/2A7B72?text=Xu%C3%A2n+T%E1%BB%B7'">
+                        <h3 class="name">Đoàn Xuân Tỷ</h3>
+                        <p class="role">Nhóm trưởng</p>
+                        <p id="card-bio-ty" class="bio">Number 18</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="member-custom-view" class="hidden fixed inset-0 z-50 bg-[#FAF6EE]">
+                <button
+                    onclick="backToMemberList()"
+                    class="fixed top-4 left-4 z-10 flex items-center space-x-2 px-4 py-2 bg-[#FFFDF9]/95 text-[#8C2318] rounded-full hover:bg-[#F3ECE0] transition text-sm font-bold border border-[#D4A237] shadow-lg backdrop-blur-sm">
+                    <span>⬅ Quay lại danh sách thành viên</span>
+                </button>
+
+                <iframe id="member-style-frame" class="w-full h-full border-0 block"></iframe>
+            </div>
+        </section>
+
+        <section id="tab-assignments" class="hidden space-y-6 max-w-3xl mx-auto">
+            <div class="flex justify-between items-center border-b border-[#E5D5C0] pb-4">
+                <button onclick="switchTab('about')" class="flex items-center space-x-2 px-3 py-1.5 bg-[#F3ECE0] text-[#8C2318] rounded-lg hover:bg-[#E5D5C0] transition text-sm font-semibold border border-[#D4A237]">
+                    <span>⬅ Quay về Trang Chủ</span>
+                </button>
+                <button onclick="openAssignmentForm()" class="px-4 py-2 bg-[#8C2318] text-[#E8BA5A] font-bold rounded-lg hover:bg-[#C83E2B] transition text-sm border border-[#D4A237] shadow-sm">
+                    ➕ Đăng bài tập mới
+                </button>
+            </div>
+
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-[#8C2318] tracking-wider">BÀI TẬP</h2>
+                <div class="w-24 h-1 bg-[#D4A237] mx-auto my-2 rounded"></div>
+                <p class="text-[#554A3E] mt-1 italic">Nhấp vào một ô bài tập để xem nội dung chi tiết dạng báo.</p>
+            </div>
+
+            <div class="relative">
+                <input type="text" id="search-input" oninput="filterAssignments()" placeholder="🔍 Nhập tên bài tập để tìm kiếm..." class="w-full px-4 py-3 bg-[#FFFDF9] border-2 border-[#E5D5C0] rounded-xl shadow-sm focus:outline-none focus:border-[#2A7B72] text-sm text-[#554A3E]">
+            </div>
+
+            <div id="assignments-list" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <div id="password-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-[#FFFDF9] border-4 border-[#C83E2B] rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <h3 class="text-lg font-bold text-[#8C2318] mb-2">🔒 Nhập mật mã xác thực</h3>
+            <p id="password-modal-desc" class="text-xs text-[#554A3E] mb-4">Vui lòng nhập mật mã riêng để chỉnh sửa thông tin.</p>
+            <input type="password" id="member-pass-input" placeholder="Mật mã..." class="w-full px-3 py-2 border border-[#E5D5C0] rounded-lg mb-4 text-center text-sm focus:outline-none focus:border-[#2A7B72]">
+            <div class="flex justify-center space-x-2">
+                <button onclick="verifyMemberPassword()" class="px-4 py-2 bg-[#8C2318] text-[#E8BA5A] font-bold rounded-lg text-sm">Xác nhận</button>
+                <button onclick="closePasswordModal()" class="px-4 py-2 bg-[#F3ECE0] text-[#554A3E] rounded-lg text-sm">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-group-photo-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-[#FFFDF9] border-4 border-[#C83E2B] rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-xl font-bold text-[#8C2318] mb-4 text-center">🖼️ Thay đổi ảnh đại diện nhóm</h3>
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="font-bold text-[#554A3E]">Đường dẫn ảnh chung nhóm (URL hoặc nhom.jpg):</label>
+                    <input type="text" id="edit-group-photo-url" class="w-full px-3 py-2 border border-[#E5D5C0] rounded-lg mt-1 focus:outline-none focus:border-[#2A7B72]" placeholder="https://...">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 mt-4">
+                <button onclick="saveGroupPhotoToFirebase()" class="px-4 py-2 bg-[#2A7B72] text-white font-bold rounded-lg text-sm">Lưu ảnh nhóm</button>
+                <button onclick="closeEditGroupPhotoModal()" class="px-4 py-2 bg-[#F3ECE0] text-[#554A3E] rounded-lg text-sm">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="assignment-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-[#FFFDF9] border-4 border-[#C83E2B] rounded-2xl max-w-xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <h3 id="assignment-modal-title" class="text-xl font-bold text-[#8C2318] mb-4 text-center">📝 Đăng bài tập mới</h3>
+            <input type="hidden" id="edit-assignment-id">
+            <div class="space-y-3 text-sm">
+                <div>
+                    <label class="font-bold text-[#554A3E]">Tên bài tập <span class="text-red-600">*</span>:</label>
+                    <input type="text" id="as-title" class="w-full px-3 py-2 border border-[#E5D5C0] rounded-lg mt-1 focus:outline-none focus:border-[#2A7B72]">
+                </div>
+                <div>
+                    <label class="font-bold text-[#554A3E]">Tóm tắt ngắn <span class="text-xs font-normal text-gray-500">(Không bắt buộc)</span>:</label>
+                    <textarea id="as-summary" rows="2" placeholder="Nếu để trống, hệ thống sẽ tự lấy đoạn đầu của nội dung bài tập..." class="w-full px-3 py-2 border border-[#E5D5C0] rounded-lg mt-1 focus:outline-none focus:border-[#2A7B72]"></textarea>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center">
+                        <label class="font-bold text-[#554A3E]">Nội dung chi tiết (Dạng bài báo) <span class="text-red-600">*</span>:</label>
+                        <button type="button" onclick="insertImagePrompt()" class="text-xs text-[#2A7B72] hover:underline font-bold">📷 Chèn URL ảnh</button>
+                    </div>
+                    <div id="as-content" contenteditable="true" data-placeholder="Viết nội dung bài tập ở đây... (Nên dùng nút Chèn URL ảnh để tránh nặng dữ liệu)" class="w-full px-3 py-2 border border-[#E5D5C0] rounded-lg mt-1 focus:outline-none focus:border-[#2A7B72] bg-white editor-box"></div>
+                    <p class="text-[11px] text-gray-500 italic mt-1">💡 Mẹo: Nên dùng link ảnh trực tiếp để lưu ổn định trên Firestore (ảnh dán quá lớn có thể vượt giới hạn 1 MB).</p>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 mt-4">
+                <button onclick="saveAssignmentToFirebase()" class="px-4 py-2 bg-[#2A7B72] text-white font-bold rounded-lg text-sm">Lưu bài tập</button>
+                <button onclick="closeAssignmentModal()" class="px-4 py-2 bg-[#F3ECE0] text-[#554A3E] rounded-lg text-sm">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-assignment-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop" onclick="closeViewModalOnBackdrop(event)">
+        <div class="bg-[#FFFDF9] border-4 border-[#C83E2B] rounded-2xl w-[96vw] max-w-none h-[92vh] p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <button onclick="closeViewModal()" class="absolute top-3 right-3 text-[#8C2318] hover:text-[#C83E2B] text-2xl font-bold w-8 h-8 flex items-center justify-center rounded-full bg-[#F3ECE0] border border-[#D4A237]">&times;</button>
+            <div id="view-modal-content" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <footer class="bg-[#1A1A1A] text-[#FAF6EE] mt-auto border-t-4 border-[#D4A237]">
+        <div class="container mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-6 border-b border-[#E8BA5A]/25 text-left">
+                <div>
+                    <h3 class="text-base font-bold text-[#E8BA5A] uppercase tracking-wider mb-2">Portal Nhóm Học Tập</h3>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-bold text-[#E8BA5A] uppercase tracking-wider mb-2">Điều Hướng Nhanh</h3>
+                    <ul class="space-y-1.5 text-sm text-[#E5D5C0]">
+                        <li><button onclick="switchTab('about')" class="hover:text-[#E8BA5A] transition">• Trang Chủ &amp; Giới Thiệu</button></li>
+                        <li><button onclick="switchTab('members')" class="hover:text-[#E8BA5A] transition">• Danh Sách Thành Viên</button></li>
+                        <li><button onclick="switchTab('assignments')" class="hover:text-[#E8BA5A] transition">• Kho Bài Tập</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs sm:text-sm text-[#E8BA5A]">
+                <p>&copy; 2026 Quản lý bài tập nhóm. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const memberPages = {
+            duyen: { name: "Võ Thị Kim Duyên • Number 03", fileUrl: "duyen-gioi-thieu.html" },
+            truc: { name: "Lê Thanh Trúc • Number 16", fileUrl: "gioi-thieu-ban-than-ThanhTruc.html" },
+            chau: { name: "Phạm Ngọc Châu • Number 02", fileUrl: "chau-gioi-thieu.html" },
+            ty: { name: "Đoàn Xuân Tỷ • Number 18", fileUrl: "ty-gioi-thieu.html" }
+        };
+
+        const memberPasswords = {
+            duyen: "kd3",
+            chau: "nc2",
+            truc: "tt16",
+            ty: "xt18"
+        };
+
+        const memberProfiles = {
+            duyen: { key: "duyen", bio: "Number 03", avatar: "duyen.jpg" },
+            truc: { key: "truc", bio: "Number 16", avatar: "truc.jpg" },
+            chau: { key: "chau", bio: "Number 02", avatar: "chau.jpg" },
+            ty: { key: "ty", bio: "Number 18", avatar: "ty.jpg" }
+        };
+
+        let assignments = [];
+        let passwordActionTarget = "";
+        let isFirebaseInitialized = false;
+
+        function ensureDbReady() {
+            if (!window.db) {
+                alert("Kết nối Firebase đang khởi tạo, bạn vui lòng thử lại sau 1 giây nhé!");
+                return false;
+            }
+            return true;
+        }
+
+        function escapeHtml(value = "") {
+            return String(value).replace(/[&<>"']/g, (ch) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[ch]));
+        }
+
+        function isSafeImageSrc(src = "") {
+            const trimmed = src.trim();
+            if (!trimmed) return false;
+            if (/^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(trimmed)) return true;
+            if (/^https?:\/\//i.test(trimmed)) return true;
+            return !/^\s*(javascript|vbscript|data):/i.test(trimmed);
+        }
+
+        function syncMemberCardDOM(key) {
+            const profile = memberProfiles[key];
+            if (!profile) return;
+            const avatarEl = document.getElementById(`card-avatar-${key}`);
+            const bioEl = document.getElementById(`card-bio-${key}`);
+            if (avatarEl && isSafeImageSrc(profile.avatar)) avatarEl.src = profile.avatar;
+            if (bioEl) bioEl.textContent = profile.bio;
+        }
+
+        function openMemberPage(key) {
+            const member = memberPages[key];
+            if (!member || !member.fileUrl) return;
+
+            document.getElementById("member-custom-view").classList.remove("hidden");
+            document.getElementById("member-style-frame").src = member.fileUrl;
+            document.body.classList.add("overflow-hidden");
+        }
+
+        function backToMemberList() {
+            document.getElementById("member-custom-view").classList.add("hidden");
+            document.getElementById("member-style-frame").src = "";
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        window.loadMembersFromFirebase = async function () {
+            if (!window.db) return;
+            try {
+                const querySnapshot = await window.getDocs(window.collection(window.db, "members"));
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const key = docSnap.id;
+                    if (!memberProfiles[key]) return;
+                    if (data.avatar && isSafeImageSrc(data.avatar)) memberProfiles[key].avatar = data.avatar;
+                    if (data.bio) memberProfiles[key].bio = data.bio;
+                    syncMemberCardDOM(key);
+                });
+            } catch (e) {
+                console.error("Lỗi khi tải dữ liệu thành viên từ Firebase:", e);
+            }
+        };
+
+        window.loadGroupPhotoFromFirebase = async function () {
+            if (!window.db) return;
+            try {
+                const docRef = window.doc(window.db, "settings", "group_photo");
+                const docSnap = await window.getDoc(docRef);
+                if (docSnap.exists() && isSafeImageSrc(docSnap.data().url)) {
+                    document.getElementById("group-photo-img").src = docSnap.data().url.trim();
+                }
+            } catch (e) {
+                console.error("Lỗi khi tải ảnh nhóm từ Firebase:", e);
+            }
+        };
+
+        function insertImagePrompt() {
+            const url = prompt("Nhập đường dẫn hình ảnh (URL):");
+            if (!url) return;
+            if (!isSafeImageSrc(url)) {
+                alert("Đường dẫn hình ảnh không hợp lệ!");
+                return;
+            }
+            const img = document.createElement("img");
+            img.src = url.trim();
+            img.className = "max-w-full rounded-lg my-2 border border-[#E5D5C0] shadow-sm";
+            document.getElementById("as-content").appendChild(img);
+        }
+
+        function openPasswordModal(target, description) {
+            passwordActionTarget = target;
+            document.getElementById("password-modal-desc").textContent = description;
+            const input = document.getElementById("member-pass-input");
+            input.value = "";
+            document.getElementById("password-modal").classList.remove("hidden");
+            input.focus();
+        }
+
+        function promptGroupPhotoPassword() {
+            openPasswordModal("groupPhoto", "Vui lòng nhập mật mã quản trị nhóm (hoặc mật mã thành viên) để thay đổi ảnh nhóm.");
+        }
+
+        function closePasswordModal() {
+            document.getElementById("password-modal").classList.add("hidden");
+        }
+
+        function verifyMemberPassword() {
+            const enteredPass = document.getElementById("member-pass-input").value.trim();
+            if (passwordActionTarget === "groupPhoto") {
+                const validPasswords = [...Object.values(memberPasswords), "nhom2"];
+                if (validPasswords.includes(enteredPass)) {
+                    closePasswordModal();
+                    openEditGroupPhotoModal();
+                } else {
+                    alert("Mật mã quản trị không chính xác!");
+                }
+            }
+        }
+
+        function openEditGroupPhotoModal() {
+            const currentPhoto = document.getElementById("group-photo-img").src;
+            document.getElementById("edit-group-photo-url").value = currentPhoto.includes("placehold.co") ? "" : currentPhoto;
+            document.getElementById("edit-group-photo-modal").classList.remove("hidden");
+        }
+
+        function closeEditGroupPhotoModal() {
+            document.getElementById("edit-group-photo-modal").classList.add("hidden");
+        }
+
+        async function saveGroupPhotoToFirebase() {
+            if (!ensureDbReady()) return;
+            const newPhotoUrl = document.getElementById("edit-group-photo-url").value.trim();
+            if (!newPhotoUrl || !isSafeImageSrc(newPhotoUrl)) {
+                alert("Vui lòng nhập đường dẫn hình ảnh hợp lệ!");
+                return;
+            }
+
+            try {
+                const docRef = window.doc(window.db, "settings", "group_photo");
+                await window.setDoc(docRef, { url: newPhotoUrl }, { merge: true });
+
+                document.getElementById("group-photo-img").src = newPhotoUrl;
+                closeEditGroupPhotoModal();
+                alert("Cập nhật ảnh đại diện nhóm thành công!");
+            } catch (e) {
+                console.error("Lỗi khi lưu ảnh nhóm:", e);
+                alert("Đã xảy ra lỗi khi lưu ảnh nhóm lên Firebase!");
+            }
+        }
+
+        function switchTab(tabName) {
+            const sections = {
+                about: document.getElementById("tab-about"),
+                members: document.getElementById("tab-members"),
+                assignments: document.getElementById("tab-assignments")
+            };
+
+            const buttons = {
+                about: document.getElementById("btn-about"),
+                members: document.getElementById("btn-members"),
+                assignments: document.getElementById("btn-assignments")
+            };
+
+            Object.values(sections).forEach((el) => el && el.classList.add("hidden"));
+
+            const activeClasses = ["bg-[#8C2318]", "text-[#E8BA5A]", "font-bold", "border", "border-[#D4A237]"];
+            Object.values(buttons).forEach((btn) => {
+                if (!btn) return;
+                btn.classList.remove(...activeClasses);
+                btn.classList.add("font-medium");
+            });
+
+            if (sections[tabName]) sections[tabName].classList.remove("hidden");
+            if (buttons[tabName]) {
+                buttons[tabName].classList.remove("font-medium");
+                buttons[tabName].classList.add(...activeClasses);
+            }
+
+            if (tabName === "members" && typeof backToMemberList === "function") {
+                backToMemberList();
+            } else if (tabName === "assignments") {
+                const searchEl = document.getElementById("search-input");
+                renderAssignments(searchEl ? searchEl.value : "");
+            }
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        window.loadAssignmentsFromFirebase = async function () {
+            if (!window.db) return;
+            const listContainer = document.getElementById("assignments-list");
+            if (listContainer && assignments.length === 0) {
+                listContainer.innerHTML = '<p class="text-[#554A3E] text-center py-6 bg-[#FFFDF9] rounded-xl border border-[#E5D5C0] italic">Đang tải danh sách bài tập...</p>';
+            }
+
+            try {
+                const querySnapshot = await window.getDocs(window.collection(window.db, "assignments"));
+                const loaded = [];
+                querySnapshot.forEach((docSnap) => {
+                    loaded.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                assignments = loaded;
+
+                const searchEl = document.getElementById("search-input");
+                renderAssignments(searchEl ? searchEl.value : "");
+            } catch (e) {
+                console.error("Lỗi khi tải bài tập từ Firebase:", e);
+                if (listContainer) {
+                    listContainer.innerHTML = '<p class="text-red-700 text-center py-6 bg-[#FFFDF9] rounded-xl border border-red-200 italic">Không thể tải bài tập từ máy chủ.</p>';
+                }
+            }
+        };
+
+        function renderAssignments(filterText = "") {
+            const listContainer = document.getElementById("assignments-list");
+            const query = filterText.trim().toLowerCase();
+
+            const filtered = assignments.filter((item) =>
+                (item.title && item.title.toLowerCase().includes(query)) ||
+                (item.summary && item.summary.toLowerCase().includes(query))
+            );
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = '<p class="text-[#554A3E] text-center py-6 bg-[#FFFDF9] rounded-xl border border-[#E5D5C0] italic">Không tìm thấy bài tập phù hợp.</p>';
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map((item) => {
+                let displaySummary = item.summary;
+                if (!displaySummary || !displaySummary.trim()) {
+                    const tempDiv = document.createElement("div");
+                    tempDiv.innerHTML = item.content || "";
+                    const plainText = (tempDiv.textContent || tempDiv.innerText || "").trim();
+                    displaySummary = plainText.slice(0, 120) + (plainText.length > 120 ? "..." : "");
+                }
+
+                const safeId = escapeHtml(item.id);
+                return `
+                    <div onclick="viewAssignmentDetail('${safeId}')" class="bg-[#FFFDF9] p-5 rounded-xl shadow-sm border-2 border-[#E5D5C0] flex justify-between items-center transition hover:border-[#2A7B72] hover:bg-[#FAF6EE] cursor-pointer">
+                        <div class="pr-4">
+                            <h4 class="text-lg font-bold text-[#8C2318]">${escapeHtml(item.title || "")}</h4>
+                            <p class="text-xs text-[#554A3E] mt-1 line-clamp-2">${escapeHtml(displaySummary)}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-bold text-[#2A7B72] whitespace-nowrap bg-[#F3ECE0] px-3 py-1.5 rounded-lg border border-[#E5D5C0]">Xem chi tiết 📖</span>
+                            <button onclick="event.stopPropagation(); editAssignment('${safeId}')" class="px-2.5 py-1.5 bg-[#F3ECE0] hover:bg-[#E5D5C0] text-[#8C2318] rounded-lg text-xs font-bold border border-[#E5D5C0]" title="Chỉnh sửa">✏️</button>
+                            <button onclick="event.stopPropagation(); deleteAssignment('${safeId}')" class="px-2.5 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-xs font-bold border border-red-300" title="Xóa bài tập">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function filterAssignments() {
+            renderAssignments(document.getElementById("search-input").value);
+        }
+
+        function openAssignmentForm() {
+            document.getElementById("assignment-modal-title").textContent = "📝 Đăng bài tập mới";
+            document.getElementById("edit-assignment-id").value = "";
+            document.getElementById("as-title").value = "";
+            document.getElementById("as-summary").value = "";
+            document.getElementById("as-content").innerHTML = "";
+            document.getElementById("assignment-modal").classList.remove("hidden");
+        }
+
+        function closeAssignmentModal() {
+            document.getElementById("assignment-modal").classList.add("hidden");
+        }
+
+        async function saveAssignmentToFirebase() {
+            if (!ensureDbReady()) return;
+            const id = document.getElementById("edit-assignment-id").value;
+            const title = document.getElementById("as-title").value.trim();
+            const summary = document.getElementById("as-summary").value.trim();
+            const content = document.getElementById("as-content").innerHTML.trim();
+
+            if (!title || !content) {
+                alert("Vui lòng điền tiêu đề và nội dung bài tập!");
+                return;
+            }
+
+            try {
+                if (id) {
+                    const docRef = window.doc(window.db, "assignments", id);
+                    await window.updateDoc(docRef, { title, summary, content });
+                } else {
+                    await window.addDoc(window.collection(window.db, "assignments"), {
+                        title,
+                        summary,
+                        content,
+                        createdAt: Date.now()
+                    });
+                }
+
+                closeAssignmentModal();
+                await window.loadAssignmentsFromFirebase();
+                alert("Lưu bài tập lên Firebase thành công!");
+            } catch (e) {
+                console.error("Lỗi khi lưu bài tập:", e);
+                alert("Đã xảy ra lỗi khi lưu bài tập lên Firebase!");
+            }
+        }
+
+        function editAssignment(id) {
+            const item = assignments.find((x) => x.id === id);
+            if (!item) return;
+            document.getElementById("assignment-modal-title").textContent = "✏️ Chỉnh sửa bài tập";
+            document.getElementById("edit-assignment-id").value = item.id;
+            document.getElementById("as-title").value = item.title || "";
+            document.getElementById("as-summary").value = item.summary || "";
+            document.getElementById("as-content").innerHTML = item.content || "";
+            document.getElementById("assignment-modal").classList.remove("hidden");
+        }
+
+        async function deleteAssignment(id) {
+            if (!ensureDbReady()) return;
+            if (!confirm("Bạn có chắc chắn muốn xóa bài tập này không?")) return;
+            try {
+                await window.deleteDoc(window.doc(window.db, "assignments", id));
+                await window.loadAssignmentsFromFirebase();
+                closeViewModal();
+                alert("Đã xóa bài tập thành công!");
+            } catch (e) {
+                console.error("Lỗi khi xóa bài tập:", e);
+                alert("Không thể xóa bài tập!");
+            }
+        }
+
+        function viewAssignmentDetail(id) {
+            const item = assignments.find((x) => x.id === id);
+            if (!item) return;
+            const safeId = escapeHtml(item.id);
+
+            document.getElementById("view-modal-content").innerHTML = `
+                <div class="border-b border-[#E5D5C0] pb-3 mb-4 flex justify-between items-start gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold text-[#8C2318]">${escapeHtml(item.title || "")}</h2>
+                        <p class="text-xs text-[#2A7B72] italic mt-1">Bài viết chi tiết • Nộp bởi nhóm học tập</p>
+                    </div>
+                    <div class="flex space-x-2 shrink-0">
+                        <button onclick="closeViewModal(); editAssignment('${safeId}')" class="px-3 py-1.5 bg-[#F3ECE0] hover:bg-[#E5D5C0] text-[#8C2318] rounded-lg text-xs font-bold border border-[#E5D5C0]">✏️ Sửa</button>
+                        <button onclick="deleteAssignment('${safeId}')" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-xs font-bold border border-red-300">🗑️ Xóa</button>
+                    </div>
+                </div>
+                <div class="text-[#554A3E] text-sm leading-relaxed space-y-3 bg-[#FAF6EE] p-4 rounded-xl border border-[#E5D5C0]">
+                    ${item.content || ""}
+                </div>
+            `;
+            document.getElementById("view-assignment-modal").classList.remove("hidden");
+        }
+
+        function closeViewModal() {
+            document.getElementById("view-assignment-modal").classList.add("hidden");
+        }
+
+        function closeViewModalOnBackdrop(event) {
+            if (event.target.id === "view-assignment-modal") closeViewModal();
+        }
+
+        function initFirebaseDataOnce() {
+            if (isFirebaseInitialized || !window.db) return;
+            isFirebaseInitialized = true;
+            window.loadAssignmentsFromFirebase();
+            window.loadMembersFromFirebase();
+            window.loadGroupPhotoFromFirebase();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initFirebaseDataOnce();
+
+            const editor = document.getElementById("as-content");
+            if (editor) {
+                editor.addEventListener("paste", (e) => {
+                    const items = e.clipboardData?.items;
+                    if (!items) return;
+
+                    for (const item of items) {
+                        if (item.type.startsWith("image/")) {
+                            e.preventDefault();
+                            const blob = item.getAsFile();
+                            if (!blob) continue;
+
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                                const img = document.createElement("img");
+                                img.src = event.target.result;
+                                img.className = "max-w-full rounded-lg my-2 border border-[#E5D5C0] shadow-sm";
+                                editor.appendChild(img);
+                            };
+                            reader.readAsDataURL(blob);
+                        }
+                    }
+                });
+            }
+
+            const passInput = document.getElementById("member-pass-input");
+            if (passInput) {
+                passInput.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") verifyMemberPassword();
+                });
+            }
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key !== "Escape") return;
+                closePasswordModal();
+                closeEditGroupPhotoModal();
+                closeAssignmentModal();
+                closeViewModal();
+            });
+        });
+
+        window.addEventListener("firebaseReady", initFirebaseDataOnce);
+    </script>
+</body>
+</html>

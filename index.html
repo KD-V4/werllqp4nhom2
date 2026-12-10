@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import {
             getFirestore,
             collection,
@@ -18,7 +18,7 @@
             deleteDoc,
             setDoc,
             getDoc
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDFenOCjdPbvvYj2PuqfkrxSyIoDBAOLQg",
@@ -397,6 +397,9 @@
     </footer>
 
     <script>
+        const MAX_FIRESTORE_DOC_BYTES = 950 * 1024; // Dự phòng dưới ngưỡng 1 MiB (1,048,576 bytes)
+        const MAX_PASTED_IMAGE_BYTES = 500 * 1024; // Giới hạn ảnh dán Base64 tối đa 500 KB trước khi mã hóa
+
         const memberPages = {
             duyen: { name: "Võ Thị Kim Duyên • Number 03", fileUrl: "duyen-gioi-thieu.html" },
             truc: { name: "Lê Thanh Trúc • Number 16", fileUrl: "gioi-thieu-ban-than-ThanhTruc.html" },
@@ -428,6 +431,10 @@
                 return false;
             }
             return true;
+        }
+
+        function estimatePayloadBytes(payload) {
+            return new TextEncoder().encode(JSON.stringify(payload)).length;
         }
 
         function escapeHtml(value = "") {
@@ -685,6 +692,7 @@
         }
 
         function openAssignmentForm() {
+            switchTab("assignments");
             document.getElementById("assignment-modal-title").textContent = "📝 Đăng bài tập mới";
             document.getElementById("edit-assignment-id").value = "";
             document.getElementById("as-title").value = "";
@@ -709,17 +717,25 @@
                 return;
             }
 
+            const payload = id
+                ? { title, summary, content }
+                : { title, summary, content, createdAt: Date.now() };
+
+            const payloadBytes = estimatePayloadBytes(payload);
+            if (payloadBytes > MAX_FIRESTORE_DOC_BYTES) {
+                alert(
+                    `Nội dung bài tập (khoảng ${Math.round(payloadBytes / 1024)} KB) vượt giới hạn lưu trữ của Firestore (1 MB). ` +
+                    `Hãy xóa ảnh dán trực tiếp và dùng nút "📷 Chèn URL ảnh" thay thế nhé!`
+                );
+                return;
+            }
+
             try {
                 if (id) {
                     const docRef = window.doc(window.db, "assignments", id);
-                    await window.updateDoc(docRef, { title, summary, content });
+                    await window.updateDoc(docRef, payload);
                 } else {
-                    await window.addDoc(window.collection(window.db, "assignments"), {
-                        title,
-                        summary,
-                        content,
-                        createdAt: Date.now()
-                    });
+                    await window.addDoc(window.collection(window.db, "assignments"), payload);
                 }
 
                 closeAssignmentModal();
@@ -727,7 +743,14 @@
                 alert("Lưu bài tập lên Firebase thành công!");
             } catch (e) {
                 console.error("Lỗi khi lưu bài tập:", e);
-                alert("Đã xảy ra lỗi khi lưu bài tập lên Firebase!");
+                const errCode = e?.code || "";
+                if (errCode === "permission-denied") {
+                    alert("Lỗi quyền truy cập Firestore (permission-denied). Hãy kiểm tra lại Firestore Security Rules!");
+                } else if (errCode === "invalid-argument" || /exceeds the maximum allowed size/i.test(e?.message || "")) {
+                    alert("Dữ liệu bài tập vượt quá giới hạn kích thước 1 MB của Firestore. Vui lòng bớt ảnh dán trực tiếp hoặc dùng URL ảnh!");
+                } else {
+                    alert(`Đã xảy ra lỗi khi lưu bài tập lên Firebase!${errCode ? ` (${errCode})` : ""}`);
+                }
             }
         }
 
@@ -809,6 +832,14 @@
                             e.preventDefault();
                             const blob = item.getAsFile();
                             if (!blob) continue;
+
+                            if (blob.size > MAX_PASTED_IMAGE_BYTES) {
+                                alert(
+                                    `Ảnh dán có dung lượng ${Math.round(blob.size / 1024)} KB, dễ làm vượt giới hạn 1 MB của Firestore. ` +
+                                    `Vui lòng tải ảnh lên host/kho ảnh và dùng nút "📷 Chèn URL ảnh" nhé!`
+                                );
+                                continue;
+                            }
 
                             const reader = new FileReader();
                             reader.onload = (event) => {
